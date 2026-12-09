@@ -54,6 +54,15 @@ button{cursor:pointer}
 .split div{background:var(--surface-2);border-radius:12px;padding:8px 12px}
 .split b{display:block;font-family:var(--f-display);font-weight:400;font-size:1.15rem}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.bud{display:grid;gap:12px}
+.bud-row{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+.bud-row .lab{font-weight:700}
+.bud-row input{justify-self:end;width:9em;border:2px solid var(--line);border-radius:10px;padding:3px 8px;background:var(--surface);text-align:right}
+.bud-row .pbar{grid-column:1/-1;height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.bud-row .pbar i{display:block;height:100%;border-radius:999px}
+.bud-row .pbar i.over{background:var(--bad)!important}
+.bud-row .info{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.bud-row .info .over{color:var(--bad);font-weight:700}
 .fx{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.88rem;color:var(--muted);flex-wrap:wrap}
 .fx input{width:7em;border:2px solid var(--line);border-radius:10px;padding:3px 8px;background:var(--surface);text-align:right}
 
@@ -122,6 +131,11 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
       <input id="fx" class="num" inputmode="decimal" placeholder="미입력">
       <span>입력하면 달러 지출도 원화로 환산해 합산해요</span>
     </label>
+  </section>
+
+  <section class="card" aria-labelledby="h-bud">
+    <div class="sec-head"><h2 id="h-bud">예산</h2><span class="hint" id="b-note" style="margin:0"></span></div>
+    <div class="bud" id="bud"></div>
   </section>
 
   <section class="card" aria-label="지출 입력">
@@ -198,8 +212,8 @@ const fmtAmt = e => e.cur === "USD" ? fmtUSD(e.amt) : fmtKRW(e.amt);
 
 let db = load();
 function load(){
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.entries)) return {entries: d.entries.filter(validEntry), fx: d.fx || {}}; } catch(e){}
-  return {entries: [], fx: {}};
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.entries)) return {entries: d.entries.filter(validEntry), fx: d.fx || {}, budget: d.budget || {}}; } catch(e){}
+  return {entries: [], fx: {}, budget: {}};
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){ toast("저장 실패: 저장공간을 확인해 주세요"); } }
 function validEntry(e){
@@ -248,7 +262,71 @@ function render(){
   if (document.activeElement !== $("fx")) $("fx").value = r || "";
 
   renderList("n", N, sn); renderList("w", W, sw);
+  renderBudget(kn, kw, (sn.USD || sw.USD) && !r);
 }
+
+/* ---------- budget ---------- */
+const BUD = [["needs", "NEEDS", "var(--needs)"], ["wants", "WANTS", "var(--wants)"], ["total", "전체", "var(--ink)"]];
+function budgetFor(y, m){
+  const k = ymKey(y, m);
+  if (db.budget[k]) return {b: db.budget[k], from: null};
+  const prev = Object.keys(db.budget).filter(x => x < k).sort().pop();
+  return prev ? {b: db.budget[prev], from: prev} : {b: {}, from: null};
+}
+function daysLeft(){
+  const t = new Date(), dim = new Date(ui.y, ui.m, 0).getDate();
+  const cur = t.getFullYear() * 12 + t.getMonth(), view = ui.y * 12 + ui.m - 1;
+  if (view < cur) return 0;
+  if (view > cur) return dim;
+  return dim - t.getDate() + 1;
+}
+function renderBudget(kn, kw, usdExcluded){
+  const {b, from} = budgetFor(ui.y, ui.m);
+  const spent = {needs: kn, wants: kw, total: kn + kw};
+  const dl = daysLeft();
+  $("b-note").textContent = (from ? from.replace("-", "년 ") + "월 예산을 이어서 쓰는 중" : "") +
+    (usdExcluded ? (from ? " · " : "") + "달러 지출은 환율 입력 전까지 제외" : "");
+  const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.bud : null;
+  if (focused) { updateBudgetRows(b, spent, dl); return; }
+  $("bud").innerHTML = BUD.map(([k, label, color]) =>
+    '<div class="bud-row" data-row="' + k + '"><span class="lab"><span class="dot" style="background:' + color + '"></span>' + label + '</span>' +
+    '<input class="num" data-bud="' + k + '" inputmode="numeric" placeholder="' + (k === "total" ? "자동 합계" : "예산 미설정") + '" aria-label="' + label + ' 예산">' +
+    '<div class="pbar"><i style="background:' + color + '"></i></div><div class="info"><span class="l"></span><span class="r"></span></div></div>').join("");
+  updateBudgetRows(b, spent, dl);
+}
+function budAmt(b, k){ return k === "total" ? (b.total || ((b.needs || 0) + (b.wants || 0)) || 0) : (b[k] || 0); }
+function updateBudgetRows(b, spent, dl){
+  BUD.forEach(([k]) => {
+    const row = document.querySelector('[data-row="' + k + '"]'); if (!row) return;
+    const inp = row.querySelector("input"), bar = row.querySelector(".pbar i");
+    const amt = budAmt(b, k), sp = spent[k];
+    if (document.activeElement !== inp) inp.value = (k === "total" && !b.total) || !amt ? "" : amt.toLocaleString("ko-KR");
+    if (k === "total" && !b.total && amt) inp.placeholder = amt.toLocaleString("ko-KR") + " (합계)";
+    else if (k === "total") inp.placeholder = "자동 합계";
+    const l = row.querySelector(".l"), r = row.querySelector(".r");
+    if (!amt) { bar.style.width = "0"; bar.classList.remove("over"); l.textContent = "사용 " + fmtKRW(sp); r.textContent = ""; return; }
+    const pct = sp / amt * 100, rem = amt - sp;
+    bar.style.width = Math.min(100, pct) + "%"; bar.classList.toggle("over", rem < 0);
+    l.textContent = Math.round(pct) + "% 사용 · " + fmtKRW(sp) + " / " + fmtKRW(amt);
+    r.className = "r" + (rem < 0 ? " over" : "");
+    r.textContent = rem < 0 ? fmtKRW(-rem) + " 초과" : "남음 " + fmtKRW(rem) + (dl ? " · 하루 " + fmtKRW(Math.floor(rem / dl)) : "");
+  });
+}
+$("bud").addEventListener("change", ev => {
+  const k = ev.target.dataset.bud; if (!k) return;
+  const ym = ymKey(ui.y, ui.m);
+  const b = Object.assign({}, budgetFor(ui.y, ui.m).b);
+  const v = Number(ev.target.value.replace(/[^\d]/g, ""));
+  if (v > 0) b[k] = v; else delete b[k];
+  db.budget[ym] = b;
+  if (!Object.keys(b).length) delete db.budget[ym];
+  save(); ev.target.blur(); render();
+});
+$("bud").addEventListener("input", ev => {
+  if (!ev.target.dataset.bud) return;
+  const d = ev.target.value.replace(/[^\d]/g, "");
+  ev.target.value = d ? Number(d).toLocaleString("ko-KR") : "";
+});
 function renderList(k, list, s){
   $("c-" + k).textContent = list.length + "건";
   $("sub-" + k).innerHTML = esc(subText(s)) + "<small>소계</small>";
@@ -359,7 +437,7 @@ $("imp").onclick = () => {
   const text = $("paste").value.trim(); if (!text) { toast("붙여넣은 내용이 없어요"); return; }
   let incoming, skipped = [];
   if (text.startsWith("{")) {
-    try { const d = JSON.parse(text); incoming = (d.entries || []).filter(validEntry); if (d.fx) Object.assign(db.fx, d.fx); }
+    try { const d = JSON.parse(text); incoming = (d.entries || []).filter(validEntry); if (d.fx) Object.assign(db.fx, d.fx); if (d.budget) Object.assign(db.budget, d.budget); }
     catch(e){ toast("JSON 형식이 아니에요"); return; }
   } else {
     ({out: incoming, skipped} = parseMemo(text, ui.y));
