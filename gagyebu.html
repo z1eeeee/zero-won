@@ -52,6 +52,9 @@ button{cursor:pointer}
 .bar i{display:block;height:100%}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .split div{background:var(--surface-2);border-radius:12px;padding:8px 12px}
+.bk-banner{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;background:var(--surface);border:2px solid var(--red);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:.9rem}
+.bk-banner span{flex:1 1 12em}
+.bk-status{font-size:.85rem;color:var(--muted);margin:8px 0 0;display:grid;gap:2px}
 .today{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:0 4px 0 var(--wants)}
 .today .t-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.9rem;opacity:.85}
 .today .t-big{font-family:var(--f-display);font-size:2.6rem;line-height:1.1;margin:4px 0 6px}
@@ -133,6 +136,12 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
     </div>
   </header>
 
+  <div class="bk-banner" id="bk-banner" role="status" hidden>
+    <span id="bk-msg"></span>
+    <button class="btn primary sm" type="button" id="bk-now">지금 백업</button>
+    <button class="btn sm" type="button" id="bk-later">내일 다시</button>
+  </div>
+
   <section class="card today" aria-label="오늘 지출">
     <div class="t-head"><span id="td-date"></span><button class="t-add" id="td-add" type="button">+ 오늘 지출</button></div>
     <div class="t-big num" id="td-total"></div>
@@ -208,15 +217,23 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
 
   <section class="card">
     <details>
-      <summary>메모 가져오기 · 내보내기</summary>
+      <summary>백업 · 메모 가져오기/내보내기</summary>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary sm" type="button" id="bk-file">백업 파일 저장</button>
+        <label class="btn sm" for="bk-pick" style="cursor:pointer">백업 파일 불러오기</label>
+        <input type="file" id="bk-pick" accept=".json,application/json" hidden>
+      </div>
+      <div class="bk-status" id="bk-status"></div>
+      <p class="hint">백업 파일은 공유 창에서 Google Drive나 카카오톡 '나에게'로 보내 두면 폰을 잃어버려도 안전해요. 불러오면 기존 기록과 합쳐지고 중복은 건너뜁니다.</p>
+      <hr style="border:0;border-top:2px dashed var(--line);margin:12px 0">
       <p class="hint">메모 앱 내용을 그대로 붙여넣으면 돼요. <code>[26년12월]</code>, <code>✅NEEDS</code>/<code>✅WANTS</code> 줄을 기준으로 나누고, <code>12/2 ($20) 구독료</code>처럼 괄호+$는 달러로 읽어요. 이미 기록이 있는 달이면 통째로 바꿀지, 새 항목만 추가할지 물어봐요.</p>
       <textarea id="paste" placeholder="[26년12월]&#10;✅NEEDS&#10;12/1 4,500 점심&#10;12/2 ($20) 구독료&#10;✅WANTS&#10;12/3 12,000 영화"></textarea>
       <div class="row" style="margin-top:8px">
         <button class="btn primary sm" id="imp">가져오기</button>
         <button class="btn sm" id="exp">이번 달 메모 형식으로 복사</button>
-        <button class="btn sm" id="backup">전체 백업(JSON) 복사</button>
+        <button class="btn sm" id="backup">백업 내용 복사</button>
       </div>
-      <p class="hint">데이터는 이 기기 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업해 두세요. 백업 JSON을 위 칸에 붙여넣고 가져오기 하면 복원됩니다.</p>
+      <p class="hint">데이터는 이 기기 브라우저에만 저장돼요. 복사한 백업 내용을 위 칸에 붙여넣고 가져오기 해도 복원됩니다.</p>
     </details>
   </section>
 </div>
@@ -242,7 +259,7 @@ function load(){
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.entries)) return {entries: d.entries.filter(validEntry), fx: d.fx || {}}; } catch(e){}
   return {entries: [], fx: {}};
 }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){ toast("저장 실패: 저장공간을 확인해 주세요"); } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){ toast("저장 실패: 저장공간을 확인해 주세요"); } if (typeof renderBackup === "function") renderBackup(); }
 function validEntry(e){
   return e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && (e.cat === "needs" || e.cat === "wants") &&
     (e.cur === "KRW" || e.cur === "USD") && Number.isInteger(e.amt) && e.amt > 0 && typeof e.memo === "string";
@@ -479,12 +496,13 @@ function parseMemo(text, fallbackY){
   return {out, skipped};
 }
 const sig = e => [e.date, e.cat, e.cur, e.amt, e.memo].join("|");
-$("imp").onclick = () => {
-  const text = $("paste").value.trim(); if (!text) { toast("붙여넣은 내용이 없어요"); return; }
+$("imp").onclick = () => importText($("paste").value.trim());
+function importText(text){
+  if (!text) { toast("붙여넣은 내용이 없어요"); return; }
   let incoming, skipped = [];
   if (text.startsWith("{")) {
     try { const d = JSON.parse(text); incoming = (d.entries || []).filter(validEntry); if (d.fx) Object.assign(db.fx, d.fx); }
-    catch(e){ toast("JSON 형식이 아니에요"); return; }
+    catch(e){ toast("백업 파일 형식이 아니에요"); return; }
   } else {
     ({out: incoming, skipped} = parseMemo(text, ui.y));
   }
@@ -505,7 +523,7 @@ $("imp").onclick = () => {
   resetForm(); render();
   $("paste").value = skipped.length ? "# 읽지 못한 줄 (확인 후 직접 입력해 주세요)\n" + skipped.join("\n") : "";
   toast((replaced ? "기존 " + replaced + "건을 바꾸고 " + added + "건 반영" : added + "건 추가") + (dup ? ", 중복 " + dup + "건 건너뜀" : "") + (skipped.length ? ", 못 읽은 줄 " + skipped.length + "개" : ""), 5000);
-};
+}
 function exportMonth(){
   const all = monthEntries();
   const lines = ["[" + String(ui.y).slice(-2) + "년" + ui.m + "월]"];
@@ -524,11 +542,64 @@ function exportMonth(){
   return lines.join("\n");
 }
 async function copy(text, okMsg){
-  try { await navigator.clipboard.writeText(text); toast(okMsg); }
-  catch(e){ $("paste").value = text; $("paste").select(); toast("자동 복사가 안 돼서 아래 칸에 넣었어요. 직접 복사해 주세요"); }
+  try { await navigator.clipboard.writeText(text); toast(okMsg); return true; }
+  catch(e){ $("paste").value = text; $("paste").select(); toast("자동 복사가 안 돼서 아래 칸에 넣었어요. 직접 복사해 주세요"); return false; }
 }
 $("exp").onclick = () => copy(exportMonth(), "이번 달 내역을 복사했어요");
-$("backup").onclick = () => copy(JSON.stringify(db), "전체 백업을 복사했어요");
+$("backup").onclick = async () => { if (await copy(JSON.stringify(db), "전체 백업을 복사했어요")) markBackup(); };
+
+/* ---------- backup safety ---------- */
+const BK_KEY = KEY + ":lastBackup", SNOOZE_KEY = KEY + ":bkSnooze", BK_DAYS = 7, DAY = 864e5;
+const lsNum = k => { try { return Number(localStorage.getItem(k)) || 0; } catch(e){ return 0; } };
+const lsPut = (k, v) => { try { localStorage.setItem(k, String(v)); } catch(e){} };
+function markBackup(){ lsPut(BK_KEY, Date.now()); renderBackup(); }
+let persisted = null;
+function renderBackup(){
+  const last = lsNum(BK_KEY), now = Date.now();
+  const ago = last ? Math.floor((now - last) / DAY) : null;
+  const due = db.entries.length > 0 && (!last || now - last > BK_DAYS * DAY) && now > lsNum(SNOOZE_KEY);
+  $("bk-banner").hidden = !due;
+  if (due) $("bk-msg").textContent = "💾 " + (last ? "마지막 백업이 " + ago + "일 전이에요." : "아직 백업한 적이 없어요.") + " 기록 " + db.entries.length + "건을 지켜 두세요";
+  $("bk-status").innerHTML =
+    "<span>마지막 백업: " + (last ? new Date(last).toLocaleDateString("ko-KR") + (ago ? " (" + ago + "일 전)" : " (오늘)") : "없음") + "</span>" +
+    "<span>브라우저 자동 삭제 방지: " + (persisted === null ? "확인 중" : persisted ? "켜짐 ✅" : "브라우저가 허용하지 않음 (백업을 자주 해 주세요)") + "</span>";
+}
+async function saveBackupFile(){
+  const name = "gagyebu-backup-" + todayStr() + ".json";
+  const blob = new Blob([JSON.stringify(db, null, 1)], {type: "application/json"});
+  const file = new File([blob], name, {type: "application/json"});
+  try {
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      await navigator.share({files: [file], title: name});
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+    markBackup(); toast("백업 파일을 저장했어요");
+  } catch(e){ if (e && e.name !== "AbortError") toast("백업 파일을 만들지 못했어요. '백업 내용 복사'를 써 주세요"); }
+}
+$("bk-file").onclick = saveBackupFile;
+$("bk-now").onclick = saveBackupFile;
+$("bk-later").onclick = () => { lsPut(SNOOZE_KEY, Date.now() + DAY); renderBackup(); };
+$("bk-pick").onchange = async ev => {
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = "";
+  if (!f) return;
+  const text = (await f.text()).trim();
+  if (!text.startsWith("{")) { toast("백업 파일 형식이 아니에요"); return; }
+  importText(text);
+};
+/* ask the browser not to evict our storage; installed apps usually get this */
+(async () => {
+  try {
+    if (navigator.storage && navigator.storage.persist) persisted = (await navigator.storage.persisted()) || (await navigator.storage.persist());
+    else persisted = false;
+  } catch(e){ persisted = false; }
+  renderBackup();
+})();
+/* offline support; scope stays on the 가계부 files only */
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("gagyebu-sw.js", {scope: "./gagyebu"}).catch(() => {});
+}
 
 let tt; function toast(msg, ms){ const el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, ms || 2600); }
 
