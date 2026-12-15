@@ -17,14 +17,14 @@
 <style>
 :root{
   --bg:#EEF1FF; --surface:#FFFFFF; --surface-2:#E4E8FA; --ink:#29274F; --muted:#6B6992; --line:#D3D8F2;
-  --needs:#4D7BF3; --wants:#FF6A9C; --red:#E5383B; --mix:#8A68EE; --bad:#E0483F; --ok:#159E70;
+  --needs:#4D7BF3; --wants:#FF6A9C; --red:#E5383B; --bad:#E0483F; --ok:#159E70;
   --f-display:"Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
   --r:18px;
 }
 @media (prefers-color-scheme: dark){:root{
   --bg:#16152A; --surface:#211F3A; --surface-2:#2C2A4B; --ink:#EEECFF; --muted:#A6A3CC; --line:#3A3864;
-  --needs:#7B9DFF; --wants:#FF86B0; --red:#FF6B6B; --mix:#AD95FF; --bad:#FF7A70; --ok:#3FCB96; color-scheme:dark}}
+  --needs:#7B9DFF; --wants:#FF86B0; --red:#FF6B6B; --bad:#FF7A70; --ok:#3FCB96; color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
@@ -182,7 +182,7 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
 
   <section class="card" aria-labelledby="h-days">
     <div class="sec-head"><h2 id="h-days">일별 합계</h2><span class="hint" style="margin:0">날짜를 누르면 내역이 보여요</span></div>
-    <div class="cal-legend"><span><i style="background:var(--needs)"></i>NEEDS만</span><span><i style="background:var(--red)"></i>WANTS만</span><span><i style="background:var(--mix)"></i>둘 다</span><span>👍 0원</span><span>· 많이 쓸수록 진하게</span></div>
+    <div class="cal-legend"><span><i style="background:var(--needs)"></i>NEEDS만</span><span><i style="background:var(--red)"></i>WANTS 있음</span><span>👍 0원</span><span>· 많이 쓸수록 진하게</span></div>
     <div class="cal-dow" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
     <div class="cal" id="cal"></div>
     <div class="day-detail" id="day-detail" hidden></div>
@@ -334,7 +334,7 @@ function renderDays(all){
     const label = ui.m + "월 " + d + "일 " + (s ? fmtKRW(s.total) + (s.usd ? " + " + fmtUSD(s.usd) : "") : "지출 없음");
     const zero = !s && k < t;   /* a finished day with nothing recorded */
     const lv = s ? heatLevel(s.total) : 0;
-    const color = !s ? "" : s.needs && !s.wants ? "var(--needs)" : s.wants && !s.needs ? "var(--red)" : "var(--mix)";
+    const color = !s ? "" : s.wants ? "var(--red)" : "var(--needs)";   /* any WANTS spending makes it a WANTS day */
     const cls = [k === t ? "is-today" : "", lv ? "lv" + lv : ""].filter(Boolean).join(" ");
     h += '<button type="button" data-day="' + k + '" aria-pressed="' + (ui.sel === k) + '" aria-label="' + esc(label + (zero ? " 잘했어요" : "")) + '"' + (cls ? ' class="' + cls + '"' : '') + '>' +
       (lv ? '<span class="heat" style="background:' + color + ';opacity:' + HEAT[lv] + '"></span>' : '') +
