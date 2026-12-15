@@ -182,7 +182,7 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
   <section class="card">
     <details>
       <summary>메모 가져오기 · 내보내기</summary>
-      <p class="hint">메모 앱 내용을 그대로 붙여넣으면 돼요. <code>[26년12월]</code>, <code>✅NEEDS</code>/<code>✅WANTS</code> 줄을 기준으로 나누고, <code>12/2 ($20) 구독료</code>처럼 괄호+$는 달러로 읽어요. 이미 있는 똑같은 항목은 건너뜁니다.</p>
+      <p class="hint">메모 앱 내용을 그대로 붙여넣으면 돼요. <code>[26년12월]</code>, <code>✅NEEDS</code>/<code>✅WANTS</code> 줄을 기준으로 나누고, <code>12/2 ($20) 구독료</code>처럼 괄호+$는 달러로 읽어요. 이미 기록이 있는 달이면 통째로 바꿀지, 새 항목만 추가할지 물어봐요.</p>
       <textarea id="paste" placeholder="[26년12월]&#10;✅NEEDS&#10;12/1 4,500 점심&#10;12/2 ($20) 구독료&#10;✅WANTS&#10;12/3 12,000 영화"></textarea>
       <div class="row" style="margin-top:8px">
         <button class="btn primary sm" id="imp">가져오기</button>
@@ -442,6 +442,15 @@ $("imp").onclick = () => {
   } else {
     ({out: incoming, skipped} = parseMemo(text, ui.y));
   }
+  let replaced = 0;
+  if (!text.startsWith("{") && incoming.length) {
+    const months = [...new Set(incoming.map(e => e.date.slice(0, 7)))];
+    const existing = db.entries.filter(e => months.includes(e.date.slice(0, 7)));
+    if (existing.length && confirm(months.map(m => m.replace("-", "년 ") + "월").join(", ") + "에 이미 " + existing.length + "건이 있어요.\n\n확인: 붙여넣은 메모로 통째로 바꾸기 (수정·삭제한 항목까지 반영)\n취소: 새 항목만 추가")) {
+      db.entries = db.entries.filter(e => !months.includes(e.date.slice(0, 7)));
+      replaced = existing.length;
+    }
+  }
   const have = new Set(db.entries.map(sig));
   let added = 0, dup = 0;
   incoming.forEach(e => { if (have.has(sig(e))) { dup++; return; } have.add(sig(e)); db.entries.push(e); added++; });
@@ -449,7 +458,7 @@ $("imp").onclick = () => {
   if (incoming.length) { const [y, m] = incoming[0].date.split("-").map(Number); ui.y = y; ui.m = m; }
   resetForm(); render();
   $("paste").value = skipped.length ? "# 읽지 못한 줄 (확인 후 직접 입력해 주세요)\n" + skipped.join("\n") : "";
-  toast(added + "건 추가" + (dup ? ", 중복 " + dup + "건 건너뜀" : "") + (skipped.length ? ", 못 읽은 줄 " + skipped.length + "개" : ""), 5000);
+  toast((replaced ? "기존 " + replaced + "건을 바꾸고 " + added + "건 반영" : added + "건 추가") + (dup ? ", 중복 " + dup + "건 건너뜀" : "") + (skipped.length ? ", 못 읽은 줄 " + skipped.length + "개" : ""), 5000);
 };
 function exportMonth(){
   const all = monthEntries();
