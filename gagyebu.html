@@ -90,12 +90,14 @@ button{cursor:pointer}
 .sub{font-family:var(--f-display);font-size:1.15rem;text-align:right}
 .sub small{display:block;font-family:var(--f-body);font-size:.8rem;color:var(--muted)}
 ul.items{list-style:none;margin:0;padding:0}
-ul.items li{display:grid;grid-template-columns:3.2em 1fr auto;gap:8px;align-items:baseline;padding:8px 2px;border-bottom:1px dashed var(--line)}
+ul.items li{display:grid;grid-template-columns:3.2em 1fr auto 1.2em;gap:8px;align-items:baseline;padding:8px 2px;border-bottom:1px dashed var(--line)}
 ul.items li:last-child{border-bottom:0}
 ul.items li button{all:unset;display:contents;cursor:pointer}
 ul.items .d{color:var(--muted);font-size:.9rem}
 ul.items .m{overflow-wrap:anywhere}
 ul.items .a{text-align:right;font-weight:700}
+ul.items .e{color:var(--muted);font-size:.85rem;text-align:center}
+.edit-hint{color:var(--muted);font-size:.82rem;text-align:center;margin:-4px 0 14px}
 ul.items li.editing{background:var(--surface-2);border-radius:10px}
 .empty{color:var(--muted);font-size:.9rem;padding:10px 2px}
 .dailysub{color:var(--muted);font-size:.8rem;text-align:right;padding:0 2px 6px}
@@ -162,6 +164,8 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
       </div>
     </form>
   </section>
+
+  <p class="edit-hint">✎ 항목을 누르면 위 입력칸에서 수정하거나 삭제할 수 있어요</p>
 
   <section class="card" aria-labelledby="h-needs">
     <div class="sec-head">
@@ -333,7 +337,7 @@ function renderList(k, list, s){
   $("list-" + k).innerHTML = list.length ? list.map(e => {
     const [, mm, dd] = e.date.split("-");
     return '<li' + (e.id === ui.editId ? ' class="editing"' : '') + '><button data-id="' + e.id + '" aria-label="' + esc(e.memo || "항목") + ' 수정">' +
-      '<span class="d num">' + Number(mm) + "/" + Number(dd) + '</span><span class="m">' + esc(e.memo || "—") + '</span><span class="a num">' + esc(fmtAmt(e)) + '</span></button></li>';
+      '<span class="d num">' + Number(mm) + "/" + Number(dd) + '</span><span class="m">' + esc(e.memo || "—") + '</span><span class="a num">' + esc(fmtAmt(e)) + '</span><span class="e" aria-hidden="true">✎</span></button></li>';
   }).join("") : '<li class="empty" style="display:block">아직 기록이 없어요</li>';
 }
 
