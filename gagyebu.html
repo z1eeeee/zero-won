@@ -17,14 +17,14 @@
 <style>
 :root{
   --bg:#EEF1FF; --surface:#FFFFFF; --surface-2:#E4E8FA; --ink:#29274F; --muted:#6B6992; --line:#D3D8F2;
-  --needs:#4D7BF3; --wants:#FF6A9C; --bad:#E0483F; --ok:#159E70;
+  --needs:#4D7BF3; --wants:#FF6A9C; --red:#E5383B; --mix:#8A68EE; --bad:#E0483F; --ok:#159E70;
   --f-display:"Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
   --r:18px;
 }
 @media (prefers-color-scheme: dark){:root{
   --bg:#16152A; --surface:#211F3A; --surface-2:#2C2A4B; --ink:#EEECFF; --muted:#A6A3CC; --line:#3A3864;
-  --needs:#7B9DFF; --wants:#FF86B0; --bad:#FF7A70; --ok:#3FCB96; color-scheme:dark}}
+  --needs:#7B9DFF; --wants:#FF86B0; --red:#FF6B6B; --mix:#AD95FF; --bad:#FF7A70; --ok:#3FCB96; color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
@@ -62,15 +62,16 @@ button{cursor:pointer}
 .cal-dow span:nth-child(6){color:var(--needs)}.cal-dow span:nth-child(7){color:var(--wants)}
 .cal button{all:unset;box-sizing:border-box;cursor:pointer;min-height:54px;border-radius:10px;padding:4px 3px 5px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent;position:relative;overflow:hidden}
 .cal button:focus-visible{outline:3px solid var(--needs);outline-offset:1px}
-.cal .heat{position:absolute;inset:0;background:var(--wants);pointer-events:none}
+.cal .heat{position:absolute;inset:0;pointer-events:none}
+.cal .ok{position:relative;text-align:center;font-size:1.05rem;line-height:1}
+.cal button.lv4 .dn,.cal button.lv5 .dn,.cal button.lv4 .dv,.cal button.lv5 .dv{color:#fff}
+.cal-legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.78rem;color:var(--muted);margin:-4px 0 8px}
+.cal-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .cal .dn{position:relative;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .cal .dv{position:relative;font-size:.72rem;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
-.cal .sp{position:relative;display:flex;height:4px;border-radius:999px;overflow:hidden;margin-top:2px;background:var(--surface-2)}
-.cal .sp i{display:block;height:100%}
 .cal .pad{min-height:54px}
-.cal button.is-today{border-color:var(--ink)}
-.cal button.is-today .dn{color:var(--ink);font-weight:700}
-.cal button[aria-pressed="true"]{border-color:var(--needs);box-shadow:0 2px 0 var(--line)}
+.cal button.is-today .dn{align-self:flex-start;background:var(--ink);color:var(--bg)!important;border-radius:999px;padding:0 6px;font-weight:700}
+.cal button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 2px 0 var(--line)}
 .day-detail{margin-top:12px;border-top:2px solid var(--line);padding-top:10px}
 .day-detail .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:var(--f-display);font-size:1.1rem}
 .day-detail .cat{display:inline-block;font-size:.7rem;font-weight:700;border-radius:999px;padding:0 6px;margin-right:4px;vertical-align:1px;color:#fff}
@@ -179,6 +180,14 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
     </form>
   </section>
 
+  <section class="card" aria-labelledby="h-days">
+    <div class="sec-head"><h2 id="h-days">일별 합계</h2><span class="hint" style="margin:0">날짜를 누르면 내역이 보여요</span></div>
+    <div class="cal-legend"><span><i style="background:var(--needs)"></i>NEEDS만</span><span><i style="background:var(--red)"></i>WANTS만</span><span><i style="background:var(--mix)"></i>둘 다</span><span>👍 0원</span><span>· 많이 쓸수록 진하게</span></div>
+    <div class="cal-dow" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+    <div class="cal" id="cal"></div>
+    <div class="day-detail" id="day-detail" hidden></div>
+  </section>
+
   <p class="edit-hint">✎ 항목을 누르면 위 입력칸에서 수정하거나 삭제할 수 있어요</p>
 
   <section class="card" aria-labelledby="h-needs">
@@ -195,13 +204,6 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
       <div class="sub num" id="sub-w"></div>
     </div>
     <ul class="items" id="list-w"></ul>
-  </section>
-
-  <section class="card" aria-labelledby="h-days">
-    <div class="sec-head"><h2 id="h-days">일별 합계</h2><span class="hint" style="margin:0">날짜를 누르면 내역이 보여요</span></div>
-    <div class="cal-dow" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
-    <div class="cal" id="cal"></div>
-    <div class="day-detail" id="day-detail" hidden></div>
   </section>
 
   <section class="card">
@@ -316,11 +318,13 @@ function shortKRW(n){
   const man = n / 10000;
   return (man < 100 ? (Math.round(man * 10) / 10) : Math.round(man)).toLocaleString("ko-KR") + "만";
 }
+/* fixed won thresholds so a colour means the same amount every month */
+const HEAT = [0, .16, .3, .46, .7, .9];
+function heatLevel(n){ return n <= 0 ? 1 : n < 10000 ? 1 : n < 30000 ? 2 : n < 100000 ? 3 : n < 300000 ? 4 : 5; }
 function renderDays(all){
   const by = {};
   all.forEach(e => (by[e.date] = by[e.date] || []).push(e));
   const sum = {}; Object.keys(by).forEach(k => sum[k] = daySum(by[k]));
-  const max = Math.max(1, ...Object.values(sum).map(d => d.total));
   const dim = new Date(ui.y, ui.m, 0).getDate();
   const lead = (new Date(ui.y, ui.m - 1, 1).getDay() + 6) % 7;   /* Monday-first */
   const t = todayStr();
@@ -328,11 +332,14 @@ function renderDays(all){
   for (let d = 1; d <= dim; d++) {
     const k = ymKey(ui.y, ui.m) + "-" + pad(d), s = sum[k];
     const label = ui.m + "월 " + d + "일 " + (s ? fmtKRW(s.total) + (s.usd ? " + " + fmtUSD(s.usd) : "") : "지출 없음");
-    h += '<button type="button" data-day="' + k + '" aria-pressed="' + (ui.sel === k) + '" aria-label="' + esc(label) + '"' + (k === t ? ' class="is-today"' : '') + '>' +
-      (s && s.total ? '<span class="heat" style="opacity:' + (0.08 + 0.32 * Math.sqrt(s.total / max)).toFixed(3) + '"></span>' : '') +
+    const zero = !s && k < t;   /* a finished day with nothing recorded */
+    const lv = s ? heatLevel(s.total) : 0;
+    const color = !s ? "" : s.needs && !s.wants ? "var(--needs)" : s.wants && !s.needs ? "var(--red)" : "var(--mix)";
+    const cls = [k === t ? "is-today" : "", lv ? "lv" + lv : ""].filter(Boolean).join(" ");
+    h += '<button type="button" data-day="' + k + '" aria-pressed="' + (ui.sel === k) + '" aria-label="' + esc(label + (zero ? " 잘했어요" : "")) + '"' + (cls ? ' class="' + cls + '"' : '') + '>' +
+      (lv ? '<span class="heat" style="background:' + color + ';opacity:' + HEAT[lv] + '"></span>' : '') +
       '<span class="dn">' + d + '</span>' +
-      (s ? '<span><span class="dv">' + esc(s.total ? shortKRW(s.total) : "") + (s.usd ? (s.total ? "+" : "") + "$" : "") + '</span>' +
-        '<span class="sp"><i style="width:' + (s.total ? s.needs / s.total * 100 : 0) + '%;background:var(--needs)"></i><i style="width:' + (s.total ? s.wants / s.total * 100 : 0) + '%;background:var(--wants)"></i></span></span>' : '') +
+      (s ? '<span class="dv">' + esc(s.total ? shortKRW(s.total) : "") + (s.usd ? (s.total ? "+" : "") + "$" : "") + '</span>' : zero ? '<span class="ok" aria-hidden="true">👍</span>' : '') +
       '</button>';
   }
   $("cal").innerHTML = h;
