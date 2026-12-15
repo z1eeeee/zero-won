@@ -1,14 +1,15 @@
 {
   "name": "가계부",
   "short_name": "가계부",
+  "id": "gagyebu.html",
   "start_url": "gagyebu.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#EEF1FF",
   "theme_color": "#EEF1FF",
   "icons": [
-    { "src": "gagyebu-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "gagyebu-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "gagyebu-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "gagyebu-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "gagyebu-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "gagyebu-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
