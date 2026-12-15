@@ -52,6 +52,22 @@ button{cursor:pointer}
 .bar i{display:block;height:100%}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .split div{background:var(--surface-2);border-radius:12px;padding:8px 12px}
+.today{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:0 4px 0 var(--wants)}
+.today .t-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.9rem;opacity:.85}
+.today .t-big{font-family:var(--f-display);font-size:2.6rem;line-height:1.1;margin:4px 0 6px}
+.today .t-row{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:.9rem;opacity:.9}
+.today .t-left{margin-top:10px;padding-top:10px;border-top:1px dashed currentColor;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.92rem}
+.today .t-left b{font-family:var(--f-display);font-weight:400;font-size:1.15rem}
+.today .t-left .over{color:#FFB0A8}
+.today .t-add{border:2px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:3px 12px;font-weight:700;font-size:.85rem}
+ul.days{list-style:none;margin:0;padding:0}
+ul.days li{display:grid;grid-template-columns:4.6em 1fr auto;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px dashed var(--line)}
+ul.days li:last-child{border-bottom:0}
+ul.days li.is-today{font-weight:700}
+ul.days .dd{color:var(--muted);font-size:.9rem}
+ul.days .db{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--surface-2)}
+ul.days .db i{display:block;height:100%}
+ul.days .dv{text-align:right;font-weight:700}
 .split b{display:block;font-family:var(--f-display);font-weight:400;font-size:1.15rem}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .bud{display:grid;gap:12px}
@@ -119,6 +135,13 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
     </div>
   </header>
 
+  <section class="card today" aria-label="오늘 지출">
+    <div class="t-head"><span id="td-date"></span><button class="t-add" id="td-add" type="button">+ 오늘 지출</button></div>
+    <div class="t-big num" id="td-total"></div>
+    <div class="t-row num" id="td-split"></div>
+    <div class="t-left num" id="td-left" hidden></div>
+  </section>
+
   <section class="card" aria-label="이번 달 합계">
     <div class="total">
       <div><div class="hint" style="margin:0">이번 달 총지출</div><div class="big num" id="t-krw"></div></div>
@@ -181,6 +204,11 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
       <div class="sub num" id="sub-w"></div>
     </div>
     <ul class="items" id="list-w"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-days">
+    <div class="sec-head"><h2 id="h-days">일별 합계</h2><span class="hint" style="margin:0"><span class="dot" style="background:var(--needs)"></span>NEEDS <span class="dot" style="background:var(--wants);margin-left:6px"></span>WANTS</span></div>
+    <ul class="days" id="days"></ul>
   </section>
 
   <section class="card">
@@ -267,7 +295,63 @@ function render(){
 
   renderList("n", N, sn); renderList("w", W, sw);
   renderBudget(kn, kw, (sn.USD || sw.USD) && !r);
+  renderDays(all); renderToday();
 }
+
+/* ---------- today / daily ---------- */
+const WD = "일월화수목금토";
+/* KRW value of one entry; USD uses that month's rate, or null when no rate is set */
+function krwOf(e){
+  if (e.cur === "KRW") return e.amt;
+  const r = Number(db.fx[e.date.slice(0, 7)]);
+  return r > 0 ? Math.round(e.amt / 100 * r) : null;
+}
+function daySum(list){
+  const o = {needs: 0, wants: 0, usd: 0, n: list.length};
+  list.forEach(e => { const k = krwOf(e); if (k === null) o.usd += e.amt; else o[e.cat] += k; });
+  o.total = o.needs + o.wants; return o;
+}
+function renderToday(){
+  const t = todayStr(), [ty, tm, tdd] = t.split("-").map(Number);
+  const d = daySum(db.entries.filter(e => e.date === t));
+  $("td-date").textContent = "오늘 · " + tm + "월 " + tdd + "일 (" + WD[new Date(ty, tm - 1, tdd).getDay()] + ")";
+  $("td-total").textContent = fmtKRW(d.total) + (d.usd ? " + " + fmtUSD(d.usd) : "");
+  $("td-split").textContent = d.n ? "NEEDS " + fmtKRW(d.needs) + " · WANTS " + fmtKRW(d.wants) + " · " + d.n + "건" : "아직 지출이 없어요";
+  /* daily allowance: (this month's total budget − spent before today) ÷ days left including today */
+  const amt = budAmt(budgetFor(ty, tm).b, "total"), el = $("td-left");
+  if (!amt) { el.hidden = true; return; }
+  const before = daySum(db.entries.filter(e => e.date.startsWith(ymKey(ty, tm)) && e.date < t)).total;
+  const dim = new Date(ty, tm, 0).getDate(), left = dim - tdd + 1;
+  const allow = Math.floor((amt - before) / left), rem = allow - d.total;
+  el.hidden = false;
+  el.innerHTML = allow <= 0
+    ? '<span>이번 달 예산을 이미 다 썼어요</span><b class="over">' + esc(fmtKRW(Math.max(0, before + d.total - amt))) + ' 초과</b>'
+    : '<span>오늘 쓸 수 있는 돈 ' + esc(fmtKRW(allow)) + '</span><b' + (rem < 0 ? ' class="over">' + esc(fmtKRW(-rem)) + ' 초과' : '>' + esc(fmtKRW(rem)) + ' 남음') + '</b>';
+}
+function renderDays(all){
+  const by = {};
+  all.forEach(e => (by[e.date] = by[e.date] || []).push(e));
+  const days = Object.keys(by).sort().reverse().map(k => [k, daySum(by[k])]);
+  const max = Math.max(1, ...days.map(([, d]) => d.total));
+  const t = todayStr();
+  $("days").innerHTML = days.length ? days.map(([k, d]) => {
+    const [y, m, dd] = k.split("-").map(Number);
+    return '<li' + (k === t ? ' class="is-today"' : '') + '><span class="dd num">' + m + "/" + dd + " (" + WD[new Date(y, m - 1, dd).getDay()] + ')</span>' +
+      '<span class="db" aria-hidden="true"><i style="width:' + (d.needs / max * 100) + '%;background:var(--needs)"></i><i style="width:' + (d.wants / max * 100) + '%;background:var(--wants)"></i></span>' +
+      '<span class="dv num">' + esc(fmtKRW(d.total) + (d.usd ? " + " + fmtUSD(d.usd) : "")) + '</span></li>';
+  }).join("") : '<li class="empty" style="display:block">아직 기록이 없어요</li>';
+}
+$("td-add").onclick = () => {
+  const t = todayStr(), [y, m] = t.split("-").map(Number);
+  if (ui.y !== y || ui.m !== m) { ui.y = y; ui.m = m; }
+  resetForm(); render();
+  $("f-date").value = t;
+  $("form").scrollIntoView({behavior: "smooth", block: "center"});
+  $("f-amt").focus();
+};
+/* roll "today" over at midnight or when the app comes back to the foreground */
+let lastDay = todayStr();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && todayStr() !== lastDay) { lastDay = todayStr(); render(); } });
 
 /* ---------- budget ---------- */
 const BUD = [["needs", "NEEDS", "var(--needs)"], ["wants", "WANTS", "var(--wants)"], ["total", "전체", "var(--ink)"]];
@@ -313,7 +397,7 @@ function updateBudgetRows(b, spent, dl){
     bar.style.width = Math.min(100, pct) + "%"; bar.classList.toggle("over", rem < 0);
     l.textContent = Math.round(pct) + "% 사용 · " + fmtKRW(sp) + " / " + fmtKRW(amt);
     r.className = "r" + (rem < 0 ? " over" : "");
-    r.textContent = rem < 0 ? fmtKRW(-rem) + " 초과" : "남음 " + fmtKRW(rem) + (dl ? " · 하루 " + fmtKRW(Math.floor(rem / dl)) : "");
+    r.textContent = rem < 0 ? fmtKRW(-rem) + " 초과" : "남음 " + fmtKRW(rem) + (dl ? " · " + dl + "일 남음" : "");
   });
 }
 $("bud").addEventListener("change", ev => {
