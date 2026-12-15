@@ -57,14 +57,23 @@ button{cursor:pointer}
 .today .t-big{font-family:var(--f-display);font-size:2.6rem;line-height:1.1;margin:4px 0 6px}
 .today .t-row{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:.9rem;opacity:.9}
 .today .t-add{border:2px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:3px 12px;font-weight:700;font-size:.85rem}
-ul.days{list-style:none;margin:0;padding:0}
-ul.days li{display:grid;grid-template-columns:4.6em 1fr auto;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px dashed var(--line)}
-ul.days li:last-child{border-bottom:0}
-ul.days li.is-today{font-weight:700}
-ul.days .dd{color:var(--muted);font-size:.9rem}
-ul.days .db{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--surface-2)}
-ul.days .db i{display:block;height:100%}
-ul.days .dv{text-align:right;font-weight:700}
+.cal-dow,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-dow{text-align:center;font-size:.75rem;color:var(--muted);font-weight:700;margin-bottom:4px}
+.cal-dow span:nth-child(6){color:var(--needs)}.cal-dow span:nth-child(7){color:var(--wants)}
+.cal button{all:unset;box-sizing:border-box;cursor:pointer;min-height:54px;border-radius:10px;padding:4px 3px 5px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent;position:relative;overflow:hidden}
+.cal button:focus-visible{outline:3px solid var(--needs);outline-offset:1px}
+.cal .heat{position:absolute;inset:0;background:var(--wants);pointer-events:none}
+.cal .dn{position:relative;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.cal .dv{position:relative;font-size:.72rem;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.cal .sp{position:relative;display:flex;height:4px;border-radius:999px;overflow:hidden;margin-top:2px;background:var(--surface-2)}
+.cal .sp i{display:block;height:100%}
+.cal .pad{min-height:54px}
+.cal button.is-today{border-color:var(--ink)}
+.cal button.is-today .dn{color:var(--ink);font-weight:700}
+.cal button[aria-pressed="true"]{border-color:var(--needs);box-shadow:0 2px 0 var(--line)}
+.day-detail{margin-top:12px;border-top:2px solid var(--line);padding-top:10px}
+.day-detail .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:var(--f-display);font-size:1.1rem}
+.day-detail .cat{display:inline-block;font-size:.7rem;font-weight:700;border-radius:999px;padding:0 6px;margin-right:4px;vertical-align:1px;color:#fff}
 .split b{display:block;font-family:var(--f-display);font-weight:400;font-size:1.15rem}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .fx{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.88rem;color:var(--muted);flex-wrap:wrap}
@@ -145,6 +154,13 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
     </label>
   </section>
 
+  <section class="card" aria-labelledby="h-days">
+    <div class="sec-head"><h2 id="h-days">일별 합계</h2><span class="hint" style="margin:0">날짜를 누르면 내역이 보여요</span></div>
+    <div class="cal-dow" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+    <div class="cal" id="cal"></div>
+    <div class="day-detail" id="day-detail" hidden></div>
+  </section>
+
   <section class="card" aria-label="지출 입력">
     <form class="form" id="form" autocomplete="off">
       <div class="row">
@@ -186,11 +202,6 @@ textarea{width:100%;min-height:180px;border:2px solid var(--line);border-radius:
       <div class="sub num" id="sub-w"></div>
     </div>
     <ul class="items" id="list-w"></ul>
-  </section>
-
-  <section class="card" aria-labelledby="h-days">
-    <div class="sec-head"><h2 id="h-days">일별 합계</h2><span class="hint" style="margin:0"><span class="dot" style="background:var(--needs)"></span>NEEDS <span class="dot" style="background:var(--wants);margin-left:6px"></span>WANTS</span></div>
-    <ul class="days" id="days"></ul>
   </section>
 
   <section class="card">
@@ -237,7 +248,7 @@ function validEntry(e){
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 const now = new Date();
-const ui = { y: now.getFullYear(), m: now.getMonth() + 1, cat: "needs", cur: "KRW", editId: null };
+const ui = { y: now.getFullYear(), m: now.getMonth() + 1, cat: "needs", cur: "KRW", editId: null, sel: todayStr() };
 
 /* ---------- render ---------- */
 function monthEntries(){
@@ -299,18 +310,43 @@ function renderToday(){
   $("td-total").textContent = fmtKRW(d.total) + (d.usd ? " + " + fmtUSD(d.usd) : "");
   $("td-split").textContent = d.n ? "NEEDS " + fmtKRW(d.needs) + " · WANTS " + fmtKRW(d.wants) + " · " + d.n + "건" : "아직 지출이 없어요";
 }
+/* short amount for calendar cells: 4,500 / 11.6만 / 120만 */
+function shortKRW(n){
+  if (n < 10000) return n.toLocaleString("ko-KR");
+  const man = n / 10000;
+  return (man < 100 ? (Math.round(man * 10) / 10) : Math.round(man)).toLocaleString("ko-KR") + "만";
+}
 function renderDays(all){
   const by = {};
   all.forEach(e => (by[e.date] = by[e.date] || []).push(e));
-  const days = Object.keys(by).sort().reverse().map(k => [k, daySum(by[k])]);
-  const max = Math.max(1, ...days.map(([, d]) => d.total));
+  const sum = {}; Object.keys(by).forEach(k => sum[k] = daySum(by[k]));
+  const max = Math.max(1, ...Object.values(sum).map(d => d.total));
+  const dim = new Date(ui.y, ui.m, 0).getDate();
+  const lead = (new Date(ui.y, ui.m - 1, 1).getDay() + 6) % 7;   /* Monday-first */
   const t = todayStr();
-  $("days").innerHTML = days.length ? days.map(([k, d]) => {
-    const [y, m, dd] = k.split("-").map(Number);
-    return '<li' + (k === t ? ' class="is-today"' : '') + '><span class="dd num">' + m + "/" + dd + " (" + WD[new Date(y, m - 1, dd).getDay()] + ')</span>' +
-      '<span class="db" aria-hidden="true"><i style="width:' + (d.needs / max * 100) + '%;background:var(--needs)"></i><i style="width:' + (d.wants / max * 100) + '%;background:var(--wants)"></i></span>' +
-      '<span class="dv num">' + esc(fmtKRW(d.total) + (d.usd ? " + " + fmtUSD(d.usd) : "")) + '</span></li>';
-  }).join("") : '<li class="empty" style="display:block">아직 기록이 없어요</li>';
+  let h = '<span class="pad"></span>'.repeat(lead);
+  for (let d = 1; d <= dim; d++) {
+    const k = ymKey(ui.y, ui.m) + "-" + pad(d), s = sum[k];
+    const label = ui.m + "월 " + d + "일 " + (s ? fmtKRW(s.total) + (s.usd ? " + " + fmtUSD(s.usd) : "") : "지출 없음");
+    h += '<button type="button" data-day="' + k + '" aria-pressed="' + (ui.sel === k) + '" aria-label="' + esc(label) + '"' + (k === t ? ' class="is-today"' : '') + '>' +
+      (s && s.total ? '<span class="heat" style="opacity:' + (0.08 + 0.32 * Math.sqrt(s.total / max)).toFixed(3) + '"></span>' : '') +
+      '<span class="dn">' + d + '</span>' +
+      (s ? '<span><span class="dv">' + esc(s.total ? shortKRW(s.total) : "") + (s.usd ? (s.total ? "+" : "") + "$" : "") + '</span>' +
+        '<span class="sp"><i style="width:' + (s.total ? s.needs / s.total * 100 : 0) + '%;background:var(--needs)"></i><i style="width:' + (s.total ? s.wants / s.total * 100 : 0) + '%;background:var(--wants)"></i></span></span>' : '') +
+      '</button>';
+  }
+  $("cal").innerHTML = h;
+  const el = $("day-detail");
+  if (!ui.sel || !ui.sel.startsWith(ymKey(ui.y, ui.m))) { el.hidden = true; return; }
+  const list = by[ui.sel] || [], s = sum[ui.sel];
+  const [y, m, dd] = ui.sel.split("-").map(Number);
+  el.hidden = false;
+  el.innerHTML = '<div class="dh"><span>' + m + "/" + dd + " (" + WD[new Date(y, m - 1, dd).getDay()] + ')</span><span class="num">' +
+    esc(s ? fmtKRW(s.total) + (s.usd ? " + " + fmtUSD(s.usd) : "") : "0원") + '</span></div>' +
+    (list.length ? '<ul class="items">' + list.map(e =>
+      '<li><button data-id="' + e.id + '" aria-label="' + esc(e.memo || "항목") + ' 수정"><span class="d"><span class="cat" style="background:var(--' + e.cat + ')">' + (e.cat === "needs" ? "N" : "W") + '</span></span>' +
+      '<span class="m">' + esc(e.memo || "—") + '</span><span class="a num">' + esc(fmtAmt(e)) + '</span><span class="e" aria-hidden="true">✎</span></button></li>').join("") + '</ul>'
+      : '<p class="empty">지출이 없는 날이에요</p>');
 }
 $("td-add").onclick = () => {
   const t = todayStr(), [y, m] = t.split("-").map(Number);
@@ -395,7 +431,13 @@ $("f-amt").addEventListener("input", () => {
 });
 document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { ui.cat = b.dataset.cat; setSeg("cat", ui.cat); });
 document.querySelectorAll("[data-cur]").forEach(b => b.onclick = () => { ui.cur = b.dataset.cur; setSeg("cur", ui.cur); $("f-amt").value = ""; $("f-amt").placeholder = ui.cur === "USD" ? "금액 ($)" : "금액"; });
-["list-n", "list-w"].forEach(id => $(id).addEventListener("click", ev => { const b = ev.target.closest("button[data-id]"); if (b) startEdit(b.dataset.id); }));
+["list-n", "list-w", "day-detail"].forEach(id => $(id).addEventListener("click", ev => { const b = ev.target.closest("button[data-id]"); if (b) startEdit(b.dataset.id); }));
+$("cal").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-day]"); if (!b) return;
+  ui.sel = ui.sel === b.dataset.day ? null : b.dataset.day;
+  if (!ui.editId && ui.sel) $("f-date").value = ui.sel;   /* new entries default to the picked day */
+  render();
+});
 
 $("prev").onclick = () => { if (--ui.m < 1) { ui.m = 12; ui.y--; } resetForm(); render(); };
 $("next").onclick = () => { if (++ui.m > 12) { ui.m = 1; ui.y++; } resetForm(); render(); };
