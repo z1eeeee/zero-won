@@ -742,15 +742,16 @@ function sceneRidge(R){ const w = 160; for (let x = 0; x < w; x++) { const t = 5
 document.documentElement.style.setProperty("--sky", `url(${paint(160, 160, sceneSky)})`); document.documentElement.style.setProperty("--ridge", `url(${paint(160, 18, sceneRidge)})`);
 const pickHero = () => `<div class="pickh">${[["f", "여자"], ["m", "남자"]].map(([k, n]) => `<button type="button" data-a="sex" data-k="${k}" aria-pressed="${db.hero === k}">${px(figure(k, 0, true), 72)}<b>${n}</b></button>`).join("")}</div>`;
 function fitLine(F){ const left = Math.ceil(FULL - F.pts), d = +today().slice(8); return F.t >= 1 ? "이번 달 몸 완성! 다음 달 1일에 다시 말랑해져요" : !F.days ? d <= 3 ? "새 달, 다시 말랑!" : "첫 운동을 기다리고 있어요" : `${left}번 더 하면 몸짱 완성`; }
+const meTitle = () => +today().slice(5, 7) + "월의 나";
 function stage(){
-  if (!db.hero) return `<section class="card"><h2>이번 달 몸 만들기</h2><p class="hint">매달 1일에 말랑해지고, 운동할 때마다 몸이 좋아져요. 캐릭터를 골라 주세요.</p>${pickHero()}</section>`;
+  if (!db.hero) return `<section class="card"><h2>${meTitle()}</h2><p class="hint">매달 1일에 말랑해지고, 운동할 때마다 몸이 좋아져요. 캐릭터를 골라 주세요.</p>${pickHero()}</section>`;
   const F = monthFit(today().slice(0, 7)), l = logOf(today()), did = !!l && trained(l);
-  return `<button type="button" class="stage" data-a="game" aria-label="이번 달 몸 만들기: ${shapeName(F.t)}, 하트 ${FULL}개 중 ${Math.min(FULL, F.pts)}개"><img class="scene" src="${scene(isDay())}" alt="">${gauge(F.pts, 22)}${heroSvg(db.hero, F.t, 128, did)}<span class="bub num"><b>${shapeName(F.t)}</b><br>${+today().slice(5, 7)}월 운동 ${F.days}일<br>${fitLine(F)}</span></button>`;
+  return `<button type="button" class="stage" data-a="game" aria-label="${meTitle()}: ${shapeName(F.t)}, 하트 ${FULL}개 중 ${Math.min(FULL, F.pts)}개"><img class="scene" src="${scene(isDay())}" alt="">${gauge(F.pts, 22)}${heroSvg(db.hero, F.t, 128, did)}<span class="bub num"><b>${shapeName(F.t)}</b><br>${+today().slice(5, 7)}월 운동 ${F.days}일<br>${fitLine(F)}</span></button>`;
 }
 function openGame(){
   const now = today().slice(0, 7), F = monthFit(now), first = db.logs.filter(trained).reduce((m, l) => l.date < m ? l.date : m, now).slice(0, 7), past = []; for (let m = addM(now, -1); m >= first && past.length < gameN; m = addM(m, -1)) past.push(m);
   const more = past.length && addM(past[past.length - 1], -1) >= first, l = logOf(today());
-  openDlg(head("이번 달 몸 만들기") + `<section class="card"><div class="bigst"><img class="scene" src="${scene(isDay())}" alt="">${gauge(F.pts, 24)}${heroSvg(db.hero, F.t, 216, !!l && trained(l))}</div><p style="margin:0;text-align:center"><b style="color:var(--num);font-size:1.3rem">${shapeName(F.t)}</b></p><p class="num" style="margin:0;text-align:center">운동 ${F.days}일${F.plus ? ` + 볼륨 보너스 ${F.plus}번` : ""} = 하트 ${F.pts}개<br><span class="hint">${fitLine(F)}</span></p></section>
+  openDlg(head(meTitle()) + `<section class="card"><div class="bigst"><img class="scene" src="${scene(isDay())}" alt="">${gauge(F.pts, 24)}${heroSvg(db.hero, F.t, 216, !!l && trained(l))}</div><p style="margin:0;text-align:center"><b style="color:var(--num);font-size:1.3rem">${shapeName(F.t)}</b></p><p class="num" style="margin:0;text-align:center">운동 ${F.days}일${F.plus ? ` + 볼륨 보너스 ${F.plus}번` : ""} = 하트 ${F.pts}개<br><span class="hint">${fitLine(F)}</span></p></section>
     <section class="card"><h2>이렇게 바뀌어요</h2><div class="album">${[0, .4, .8, 1].map(t => `<div>${px(figure(db.hero, t, true), 60)}하트 ${t * FULL}</div>`).join("")}</div><p class="hint">운동한 날마다 하트 1개, 같은 부위를 한 지난 5번 평균만큼 볼륨을 채우면 반 개를 더 줘요. 유산소나 플랭크만 한 날도 1개예요. 쉬었다고 다시 찌지는 않고, 매달 1일에 처음으로 돌아가요.</p></section>
     ${past.length ? `<section class="card"><h2>지난달 앨범</h2><div class="album y num">${past.map(m => { const p = monthFit(m); return `<div>${px(figure(db.hero, p.t, true), 60)}<b>${m.slice(2).replace("-", ".")}</b>${p.days}일</div>`; }).join("")}</div>${more ? `<button class="btn full" style="margin-top:10px" data-a="gamemore">더 보기</button>` : ""}</section>` : ""}
     <section class="card"><h2>캐릭터</h2>${pickHero()}</section>`);
@@ -807,7 +808,7 @@ function openMeet(){
   meetOn = true;
 }
 const nick = () => { const v = $("nick").value.trim(); if (!v) { toast("별명을 적어 주세요"); $("nick").focus(); } return v; };
-async function shareRoom(){ const url = roomLink(db.room.id); try { if (navigator.share) { await navigator.share({title: "운동일지", text: `${db.room.name}의 캐릭터가 기다려요! 같이 몸 만들어요`, url}); return; } } catch(e){ if (e && e.name === "AbortError") return; } copy(url, "초대 링크를 복사했어요. 친구에게 보내 주세요"); }
+async function shareRoom(){ const url = roomLink(db.room.id); try { if (navigator.share) { await navigator.share({title: "운동일지", text: `${db.room.name}의 캐릭터가 기다려요! 같이 운동해요`, url}); return; } } catch(e){ if (e && e.name === "AbortError") return; } copy(url, "초대 링크를 복사했어요. 친구에게 보내 주세요"); }
 async function openJoin(id){
   joinId = id; if (db.room && db.room.id === id) { openMeet(); syncRoom(); return; }
   openDlg(head("친구 초대") + `<section class="card"><p>초대장을 여는 중…</p></section>`); let d;
