@@ -700,8 +700,8 @@ const CH = {
   f: {n: "루미", b: "f", hair: ["#8A4A2B", "#5C2D1B", "#C07A48"], eye: ["#6B3A22", "#C98A55"]},
   f2: {n: "포포", b: "f", hair: ["#F3DFA8", "#C9A565", "#FFF6D8"], eye: ["#2E6F6A", "#7FD1C4"]},
   f3: {n: "네루", b: "f", hair: ["#2B2F45", "#171927", "#66709A"], eye: ["#6A3440", "#D08A8F"], hat: "cocoa"},
-  m: {n: "토비", b: "m", hair: ["#3A2A26", "#1F1514", "#7A5A4C"], eye: ["#3B2A20", "#9A7350"]},
-  m2: {n: "코루", b: "m", hair: ["#2A2527", "#131012", "#5E5557"], eye: ["#33241E", "#8C6A52"]},
+  m: {n: "토비", b: "m", cut: "up", hair: ["#3A2A26", "#1F1514", "#7A5A4C"], eye: ["#3B2A20", "#9A7350"]},
+  m2: {n: "코루", b: "m", cut: "dandy", hair: ["#2A2527", "#131012", "#5E5557"], eye: ["#33241E", "#8C6A52"]},
   m3: {n: "피코", b: "m", hair: ["#B5622F", "#7C3D1B", "#E59A5C"], eye: ["#2F5A34", "#86C27C"], hat: "black"},
   b: {n: "모구", b: "m", fur: ["#B97A45", "#8C5528", "#F3D9B1"]},
   c: {n: "미몽", b: "f", fur: ["#F4F1F6", "#C7C0D3", "#FFFFFF"]},
@@ -725,7 +725,7 @@ function figure(key, t, up, bells){
   /* one part: fill, shade on the right and below, light on the upper left, ink round it */
   const part = (x0, y0, x1, y1, f, [a, d, h], o = {}) => { const kx = low_ ? KX : 1; x0 = Math.floor(x0 * kx) - 2; y0 = Math.floor(toY(y0)) - 2; x1 *= kx; y1 = toY(y1); const w = Math.ceil(x1) + 3 - x0, g = Math.ceil(y1) + 3 - y0, M = new Uint8Array(w * g), A = rgb(a), D = rgb(d), L = rgb(h), at = (x, y) => x >= 0 && y >= 0 && x < w && y < g && M[y * w + x], s = o.sh == null ? 2 : o.sh;
     for (let y = 0; y < g; y++) for (let x = 0; x < w; x++) M[y * w + x] = f((x + x0 + .5) / kx, unY(y + y0 + .5)) ? 1 : 0;
-    for (let y = 0; y < g; y++) for (let x = 0; x < w; x++) if (at(x, y)) raw(x + x0, y + y0, s && (!at(x + s, y) || !at(x + s - 1, y + s)) ? D : o.hl && !at(x - 2, y - 2) && at(x - 1, y - 1) ? L : A); else if (!o.no && !(unY(y + y0) > o.cut) && (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) raw(x + x0, y + y0, INK); };
+    for (let y = 0; y < g; y++) for (let x = 0; x < w; x++) if (at(x, y)) raw(x + x0, y + y0, s && (!at(x + s, y) || !at(x + s - 1, y + s)) ? D : o.hl && !at(x - 2, y - 2) && at(x - 1, y - 1) ? L : A); else if (!o.no && !(unY(y + y0) > o.cut) && (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) raw(x + x0, y + y0, o.ink ? rgb(o.ink) : INK); };
   const ell = (cx, cy, rx, ry, p = 2) => (x, y) => Math.pow(Math.abs(x - cx) / rx, p) + Math.pow(Math.abs(y - cy) / ry, p) < 1;
   const cap = (ax, ay, ar, bx, by, br) => (x, y) => { const dx = bx - ax, dy = by - ay, k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * k, y - ay - dy * k) < ar + (br - ar) * k; };
   const any = (...f) => (x, y) => f.some(g => g(x, y));
@@ -736,7 +736,7 @@ function figure(key, t, up, bells){
   const hr = c.hair, C0 = 36 + hy;   /* centre of the skull */
 
   /* behind the body */
-  if (key === "f3") part(-30, 30, 30, 92, (x, y) => y > C0 && y < 80 + hy - x * x / 180 && Math.abs(x) < 27 + Math.sin(y / 9) * 1.2, hr);
+  if (key === "f3") part(-30, 30, 30, 92, (x, y) => y > C0 && y < 80 + hy - x * x / 180 && Math.abs(x) < 28.5 + Math.sin(y / 9) * 1.2, hr, {ink: "#0E0F1A"});
   if (key === "f") { part(18, 8, 56, 70, any(cap(23, 20 + hy, 6, 39, 24 + hy, 9), cap(39, 24 + hy, 9, 43 + (up ? 1 : 0), 46 + hy, 8), cap(43 + (up ? 1 : 0), 46 + hy, 8, 37 + (up ? 2 : 0), 65 + hy, 1.5)), hr, {hl: 1}); for (let i = 0; i < 20; i++) { dot(39 + Math.sin(i / 7) * 3, 26 + i + hy, hr[1]); dot(35 + Math.sin(i / 6) * 5, 20 + i * .6 + hy, hr[2]); } }
   low_ = true;
   if (key === "d") part(8, 70, 50, 112, any(cap(10, 98, 3.5, 28, 99, 4.5), cap(28, 99, 4.5, 33, 89 + (up ? 0 : 3), 4)), c.ear);
@@ -815,19 +815,26 @@ function figure(key, t, up, bells){
   if (key === "c") [[21, 9], [21, 13]].forEach(([x, y], i) => { for (let k = 0; k < 9; k++) both(x + k, Y + y + (i ? k >> 2 : -(k >> 2)), INK); });
 
   /* hair: the cap above a hairline, then strands */
-  if (!pet) { const R = rx + 3, dome = ell(0, C0 + 1, R, 28, 2.15), sweep = (x, px, top, drop, w, pw) => x < px ? top + drop * Math.pow((px - x) / w, pw) : top + (x - px) * 1.5, notch = (x, at) => at.some(a => Math.abs(x - a) < .6) ? -2 : 0;
-    /* fringes: swept flat to one side, cut straight across, or parted in the middle */
-    const line = {f: x => 38 + x * x / 300 + notch(x, [-11.5, -3.5, 4.5, 12.5]), f2: x => 37.5 + x * x / 260 + notch(x, [-13.5, -4.5, 5.5, 14.5]), f3: x => 38.5 - x * x / 500 + notch(x, [-9.5, .5, 10.5]), m: x => sweep(x, 15, 25, 11, 40, .7), m2: x => 36.5 - x * x / 150 + notch(x, [-15.5, -8.5, -.5, 7.5, 14.5]), m3: x => 34 + x * x / 200 + notch(x, [-11.5, -1.5, 8.5])}[key], side = {f: 58, f2: 58, f3: 70, m: 44, m2: 43, m3: 48}[key], sw = {f: 4.5, f2: 5, f3: 7, m: 3, m2: 3.2, m3: 3.5}[key];
+  if (!pet) { const cut = c.cut, heavy = key === "f3", R = rx + (heavy ? 4.5 : 3), dome = ell(0, C0 + (heavy ? 0 : 1), R, heavy ? 29.5 : cut === "crew" ? 26 : 28, 2.15), notch = (x, at) => at.some(a => Math.abs(x - a) < .6) ? -2 : 0;
+    /* rounded clumps: soft scallops, never teeth */
+    const lobe = (x, w, d) => Math.sqrt(Math.max(0, 1 - Math.pow(2 * (((x / w) % 1 + 1.5) % 1) - 1, 2))) * d;
+    const line = {f: x => 38 + x * x / 300 + notch(x, [-11.5, -3.5, 4.5, 12.5]), f2: x => 37.5 + x * x / 260 + notch(x, [-13.5, -4.5, 5.5, 14.5]), f3: x => 40.5 - Math.max(0, 4 * (1 - Math.abs(Math.abs(x) - 6.5) / 1.5)), m3: x => 34 + x * x / 200 + notch(x, [-11.5, -1.5, 8.5]),
+      dandy: x => 35.5 + lobe(x, 11, 3.2), up: x => 28 + Math.pow(Math.abs(x) / 21, 4) * 8, crew: x => 27 + Math.pow(Math.abs(x) / 21, 6) * 7, curl: x => 33.5 + lobe(x + 4, 8.5, 4)}[cut || key];
+    const side = {f: 58, f2: 58, f3: 70, m3: 48}[key] || 45, sw = {f: 4.5, f2: 5, f3: 8.5, m3: 3.5}[key] || 3.2;
     if (key === "f2") [-1, 1].forEach(q => { part(-38, 0, 38, 26, ell(q * 23, 12 + hy, 10, 9.5), hr, {hl: 1}); for (let i = 0; i < 9; i++) { dot(q * 23 - 4 + i, 12 + hy + Math.round(Math.sin(i / 2.5) * 3), hr[1]); } for (let i = 0; i < 5; i++) dot(q * 23 - 5 + i, 6 + hy - (i > 1 ? 1 : 0), hr[2]); });
-    const top = key === "m" ? any(dome, cap(-6, 12 + hy, 5, -11, 5 + hy, 1), cap(3, 11 + hy, 6, 0, 4 + hy, 1.2), cap(12, 13 + hy, 5, 15, 7 + hy, 1)) : key === "m2" ? any(dome, ell(0, 20 + hy, 23, 13.5, 2.3)) : dome;
-    const hair = (x, y) => top(x, y) && y < line(x) + hy || Math.abs(x) > R - sw && Math.abs(x) < R && y > 30 && y < side + hy - Math.max(0, R - Math.abs(x) - 2) * 2;
-    part(-34, 0, 34, 74, hair, hr, {sh: 3});
-    /* shine and strands follow the skull */
-    const swept = key === "m";
-    for (let y = 6; y < 60; y++) for (let x = Math.ceil(-R); x < R; x++) { const u = x + .5, v = y + .5; if (!hair(u, v) || !hair(u + 3, v) || !hair(u - 2, v)) continue; const d = Math.hypot(u / R, (v - C0) / 28), low = line(u) + hy - v;
-      if (v < C0 - 9 && d > .66 && d < .75 && Math.abs(u) < R * .62 && Math.abs(u + 6) > 1.2) dot(x, y, hr[2]);
-      else if (swept && u < 11 && v > 22 && (Math.abs(low - 4.5) < .55 || Math.abs(low - 9.5) < .55 && u < 2)) dot(x, y, hr[1]);
-      else if (!swept && low > 0 && low < 13 && (key === "f" ? [-12, -4, 4, 12] : key === "m2" ? [-16, -9, -1, 7, 14] : key === "f2" ? [-14, -5, 5, 14] : key === "f3" ? [-10, 0, 10] : [-12, -2, 8]).includes(x)) dot(x, y, hr[1]); }
+    const curls = [[-25, 30], [-24, 21], [-17, 13], [-8, 8.5], [2, 7], [12, 9.5], [20, 16], [25, 24], [26, 33]];
+    const top = cut === "dandy" ? any(dome, ell(0, 20 + hy, 24, 14, 2.3)) : cut === "up" ? any(dome, ell(0, 18 + hy, 25, 13, 2.5), ell(-11, 11 + hy, 9, 6), ell(1, 9 + hy, 10, 6), ell(13, 11.5 + hy, 9, 6)) : cut === "curl" ? any(dome, ...curls.map(([x, y]) => ell(x, y + hy, 6.6, 6.4))) : dome;
+    const hair = (x, y) => { const X = Math.abs(x), v = y - hy; return top(x, y) && v < (heavy && X > R - sw ? side : line(x)) || X > R - sw && X < R && v > 30 && v < side - Math.max(0, R - X - 2) * (heavy ? 1.6 : 2); };
+    part(-40, -2, 40, 76, hair, hr, {sh: 3, ink: heavy ? "#0E0F1A" : ""});
+    const dab = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }, strands = {f: [-12, -4, 4, 12], f2: [-14, -5, 5, 14], m3: [-12, -2, 8], dandy: [-16.5, -5.5, 5.5, 16.5], up: [-17, -10, -3, 4, 11, 18]}[cut || key] || [];
+    for (let y = 0; y < 72; y++) for (let x = -34; x < 34; x++) { const u = x + .5, v = y + .5, w = v - hy; if (!hair(u, v) || !hair(u + 3, v) || !hair(u - (heavy ? 1.5 : 2), v) || !hair(u, v - 1.5)) continue; const low = line(u) - w;
+      if (heavy) { const wide = Math.min(1, .35 + Math.max(0, w - 6) / 34), n = dab(Math.floor(u / wide / 3.2), Math.floor((w + dab(Math.floor(u / wide / 3.2), 9) * 7) / 7)); if (Math.hypot((u + 10) / 13, (w - 17) / 7) < 1 && n > .42) dot(x, y, hr[2]); else if (n < (low < 9 && low > 0 ? .34 : .2)) dot(x, y, hr[1]); continue; }
+      const d = Math.hypot(u / R, (v - C0) / 28);
+      if (cut === "crew") { if (dab(x, y) < .16) dot(x, y, hr[1]); else if (w < 20 && w > 12 && Math.abs(u + 5) < 11 && dab(x, y) > .72) dot(x, y, hr[2]); continue; }
+      if (cut === "curl") { const c0 = curls.concat([[-15, 24], [-5, 19], [6, 20], [15, 25], [-19, 34], [-8, 30], [2, 31], [11, 33], [20, 35]]).some(([a, b]) => { const h = Math.hypot(u - a, w - b); return h > 3.4 && h < 4.5 && u - a + (w - b) > -1; }); if (c0) dot(x, y, hr[1]); else if (curls.some(([a, b]) => { const h = Math.hypot(u - a, w - b); return h > 2.6 && h < 3.7 && u - a + (w - b) < -2.6; })) dot(x, y, hr[2]); continue; }
+      const lift = cut ? 1 - low / (cut === "up" ? 60 : 48) : 1;
+      if (cut === "up" ? w > 8 && w < 14 && [-13, -2, 10].some(q => Math.abs(Math.hypot((u - q) / 6.5, (w - 13.5) / 4.5) - 1) < .13 && u < q + 2) : v < C0 - 9 && d > .66 && d < .75 && Math.abs(u) < R * .62 && Math.abs(u + 6) > 1.2) dot(x, y, hr[2]);
+      else if (low > 0 && low < (cut === "up" ? 17 : 13) && strands.some(q => cut ? Math.abs(u - q * lift) < .55 : q === x)) dot(x, y, hr[1]); }
     for (let x = -22; x < 22; x++) for (let y = 24; y < 46; y++) if (!hair(x + .5, y + .5) && face(x + .5, y + .5) && (hair(x + .5, y - 1.5) || hair(x + .5, y - 2.5)) && y < Y - 1) dot(x, y, SK[1]);
     if (key === "f") part(18, 12, 30, 28, ell(24.5, 19 + hy, 3.4, 5), ["#FFE14D", "#D9A92A", "#FFF6BF"], {hl: 1});
     if (key === "f") part(-32, 12, 32, 30, (x, y) => { const u = y - hy - (22 - (x / R) ** 2 * 3); return dome(x, y) && u > -.5 && u < 5 && Math.abs(x) < R; }, ["#FF7DB8", "#D14E8C", "#FFC0DC"], {sh: 1});
