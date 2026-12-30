@@ -606,7 +606,7 @@ document.addEventListener("pointermove", chartMove); document.addEventListener("
 /* ---------- screens ---------- */
 let tab = "log", cur = today(), shown = 10, exQ = "", view = null;
 /* pixel sprites: one letter = one square */
-const PAL = {o: "currentColor", l: "#14123F", k: "#14123F", s: "#FFD3B5", d: "#FF4FA0", b: "#3D8BFF", e: "#C97B5E", h: "#8A4A2B", y: "#FFE14D", w: "#FFFFFF", p: "#FF7FA8", g: "#A3A8BC", r: "#F0384F", n: "#4A4F9C"};
+const PAL = {o: "currentColor", l: "var(--ol,#14123F)", k: "#14123F", s: "#FFD3B5", d: "#1D1D24", b: "#1D1D24", e: "#C97B5E", h: "#8A4A2B", y: "#FFE14D", w: "#FFFFFF", p: "#FF7FA8", g: "#A3A8BC", r: "#F0384F", n: "#4A4F9C"};
 const TC = {log: "#5CC8FF", cal: "#B99AFF", ex: "#FFD84A", body: "#FF7DB8", set: "#5BE49B"};
 const PC = {하체: "#FF6FB0", 등: "#5CD3FF", 가슴: "#FF9A4D", 어깨: "#FFE14D", 팔: "#B99AFF", 복근: "#3DFFA2", 유산소: "#FF6B6B"}, pdot = p => `<i class="pd" style="--pc:${PC[p] || "#A3A8BC"}" aria-hidden="true"></i>`, pdots = l => [...new Set(l.items.map(i => (exById(i.ex) || {}).part).filter(Boolean))].map(pdot).join("");
 function px(rows, size, cls){ const W = rows[0].length, H = rows.length; let g = ""; rows.forEach((t, y) => { for (let x = 0; x < W;) { const c = t[x]; let n = 1; while (t[x + n] === c) n++; if (PAL[c]) g += `<rect x="${x}" y="${y}" width="${n}" height="1" fill="${PAL[c]}"/>`; x += n; } }); return `<svg class="px ${cls || ""}" viewBox="0 0 ${W} ${H}" width="${size}" height="${Math.round(size * H / W)}" aria-hidden="true">${g}</svg>`; }
@@ -706,7 +706,7 @@ function figure(sex, t, up, bells){
   if (t >= 1) [[7, 8], [48, 5], [52, 16], [4, 44]].forEach(([x, y], i) => { if (up === !!(i % 2)) [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (out[y + b][x + a] === ".") out[y + b][x + a] = "w"; }); });
   return out.map(x => f ? x.join("") : x.join("").replace(/d/g, "b"));
 }
-const heroSvg = (sex, t, size, bells) => `<div class="hero" style="width:${size}px">${px(figure(sex, t, false, bells), size, "f1")}${px(figure(sex, t, true, bells), size, "f2")}</div>`;
+const heroSvg = (sex, t, size, bells) => `<div class="hero" style="width:${size}px${isDay() ? "" : ";--ol:#A9B4FF"}">${px(figure(sex, t, false, bells), size, "f1")}${px(figure(sex, t, true, bells), size, "f2")}</div>`;
 const HT = ["..kk...kk..", ".krrk.krrk.", "krwrrkrrrrk", "krrrrrrrrrk", "krrrrrrrrrk", ".krrrrrrrk.", "..krrrrrk..", "...krrrk...", "....krk....", ".....k....."];
 /* one heart = one workout, half a heart = volume bonus */
 const heart = (f, size) => px(HT.map(t => [...t].map((c, x) => c === "r" || c === "w" ? f >= 1 || f > 0 && x < 5 || f > 0 && x === 5 ? c : "n" : c).join("")), size);
@@ -714,7 +714,7 @@ const gauge = (pts, size) => `<div class="hearts" role="img" aria-label="하트 
 /* backdrops painted once on a small canvas and scaled up: a sunny field by day, the gym street at night, stars behind the whole app */
 const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function paint(w, h, f){ const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); f((x, y, a, b, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), a, b); }, (cx, cy, rad, col, top) => { g.fillStyle = col; for (let y = -rad; y <= (top == null ? rad : top); y++) { const q = Math.round(Math.sqrt(rad * rad - y * y)); g.fillRect(cx - q, cy + y, q * 2, 1); } }); return c.toDataURL(); }
-const scenes = {}, isDay = () => { const h = new Date().getHours(); return h >= 6 && h < 18; };
+const scenes = {}; let isDay = () => { const h = new Date().getHours(); return h >= 6 && h < 18; };
 function scene(day){ const k = day ? "d" : "n"; return scenes[k] || (scenes[k] = paint(122, 74, day ? sceneDay : sceneNight)); }
 function ground(R, q, w, h, y0){ R(0, y0, w, h - y0, "#5B3428"); for (let i = 0; i < 90; i++) R(q() * w, y0 + 6 + q() * (h - y0), 2 + q() * 3, 1, "#7A4D3D"); R(0, y0, w, 6, "#3F9147"); R(0, y0, w, 1, "#67BE63"); for (let x = 0; x < w; x += 2) R(x, y0 + 6, 2, Math.abs((x % 12) - 6) / 2 + 1, "#2F7438"); for (let i = 0; i < 50; i++) R(q() * w, y0 + 2 + q() * 4, 1, 1, "#57A956"); }
 function sceneDay(R, O){ const q = rnd(7), w = 122, h = 74; R(0, 0, w, h, "#3E8FDB");
