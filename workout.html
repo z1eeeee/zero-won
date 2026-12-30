@@ -140,7 +140,7 @@ h2{width:fit-content;background:var(--lab);color:#fff!important;padding:3px 10px
 .pd{display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--pc);box-shadow:0 0 6px var(--pc)}
 .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px));background:#fff;color:#14123F;--e:#070820;--sh:#A9E4F7}
 .banner{--e:#F0384F}
-.px{display:block;shape-rendering:crispEdges}
+.px{display:block;shape-rendering:crispEdges;image-rendering:pixelated}
 .stage{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;width:calc(100% - 6px);height:222px;margin:0 3px 20px;overflow:hidden;--e:#070820;
   box-shadow:0 -3px 0 var(--e),0 3px 0 var(--e),-3px 0 0 var(--e),3px 0 0 var(--e)}
 .stage:focus-visible{outline:3px solid var(--num);outline-offset:4px}
@@ -155,10 +155,10 @@ h2{width:fit-content;background:var(--lab);color:#fff!important;padding:3px 10px
 @keyframes fr{0%,49.9%{opacity:1}50%,100%{opacity:0}}
 .hearts{display:flex;gap:3px}
 .bigst{position:relative;height:300px;display:flex;justify-content:center;align-items:flex-end;padding-bottom:26px;margin:-14px -16px 12px;overflow:hidden}.bigst .hearts{position:absolute;top:14px;left:50%;transform:translateX(-50%)}
-.pickh{display:flex;gap:16px;margin:10px 3px 4px}.pickh button,.album div{background:linear-gradient(#8583CC 0 0) top/100% calc(100% - 34px) no-repeat,linear-gradient(#3B3D7C 0 0) bottom/100% 34px no-repeat;color:#fff}
-.pickh button{flex:1;display:grid;justify-items:center;gap:4px;padding:8px;--e:#070820}.pickh button[aria-pressed="true"]{--e:var(--num)}
+.pickh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;margin:10px 3px 6px}.pickh button,.album div{background:linear-gradient(#8583CC 0 0) top/100% calc(100% - 34px) no-repeat,linear-gradient(#3B3D7C 0 0) bottom/100% 34px no-repeat;color:#fff}
+.pickh button{display:grid;justify-items:center;gap:4px;padding:6px 0 9px;font-size:.78rem;--e:#070820}.pickh button[aria-pressed="true"]{--e:var(--num)}
 .album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 3px 6px}
-.album div{display:grid;justify-items:center;padding:6px 0 5px;font-size:.78rem;text-align:center;line-height:1.3;--e:#070820}.album div svg{margin-bottom:-2px}
+.album div{display:grid;justify-items:center;padding:6px 0 5px;font-size:.78rem;text-align:center;line-height:1.3;--e:#070820}.album div img{margin-bottom:-2px}
 .album.y div{background:linear-gradient(#8583CC 0 0) top/100% calc(100% - 46px) no-repeat,linear-gradient(#3B3D7C 0 0) bottom/100% 46px no-repeat}
 .meet{position:relative;height:236px;margin:-14px -16px 14px;overflow:hidden;display:flex;justify-content:space-evenly;align-items:flex-end;padding:0 4px 24px}
 .meet .who{position:relative;display:grid;justify-items:center;min-width:0}
@@ -695,65 +695,113 @@ function monthFit(m){
   const pts = days + plus / 2; return {days, plus, pts, t: Math.min(1, pts / FULL)};
 }
 const SHAPES = [[1, "이달의 몸짱"], [.8, "탄탄이"], [.6, "탄탄이 지망생"], [.4, "포동이"], [.15, "몸 풀린 뚱땽이"], [0, "말랑 뚱땽이"]], shapeName = t => SHAPES.find(x => t >= x[0] - 1e-9)[1];
-/* figure drawn row by row between two outlines, soft (t=0) and fit (t=1) */
+/* ---------- characters: big head, small body, dark outline. Every shape is a small formula, so the body can slide from soft (t=0) to fit (t=1) ---------- */
+const CH = {
+  f: {n: "포니", b: "f", hair: ["#8A4A2B", "#5C2D1B", "#C07A48"], eye: ["#6B3A22", "#C98A55"]},
+  f2: {n: "똥머리", b: "f", hair: ["#F3DFA8", "#C9A565", "#FFF6D8"], eye: ["#2E6F6A", "#7FD1C4"]},
+  f3: {n: "긴머리", b: "f", hair: ["#2B2F45", "#171927", "#66709A"], eye: ["#6A3440", "#D08A8F"]},
+  m: {n: "짧은머리", b: "m", hair: ["#3A2A26", "#1F1514", "#7A5A4C"], eye: ["#3B2A20", "#9A7350"]},
+  m2: {n: "가르마", b: "m", hair: ["#20202B", "#0E0E16", "#5F6480"], eye: ["#26406B", "#7FA6DC"]},
+  m3: {n: "비니", b: "m", hair: ["#B5622F", "#7C3D1B", "#E59A5C"], eye: ["#2F5A34", "#86C27C"], hat: ["#39C6A5", "#1E8F78", "#8CF0D6"]},
+  b: {n: "곰돌이", b: "m", fur: ["#B97A45", "#8C5528", "#F3D9B1"]},
+  c: {n: "고양이", b: "f", fur: ["#F4F1F6", "#C7C0D3", "#FFFFFF"]}
+};
+const charOf = k => CH[k] ? k : "f";
+const figs = {};
+function figure(key, t, up, bells){
+  const W = 112, H = 126, B = new Uint32Array(W * H), c = CH[charOf(key)], girl = c.b === "f", pet = !!c.fur, mix = (a, b) => a + (b - a) * t;
+  const rgb = h => { const v = parseInt(h.slice(1), 16); return (255 << 24 | (v & 255) << 16 | (v >> 8 & 255) << 8 | v >> 16) >>> 0; };
+  const INK = rgb("#1A1424"), SK = pet ? c.fur : ["#FFDCC2", "#F0B391", "#FFEBDA"], BLK = ["#25252F", "#14141B", "#45455A"], LINE = rgb(pet ? c.fur[1] : "#CF8A68");
+  const dot = (x, y, col) => { x = Math.floor(x) + 56; y = Math.floor(y); if (x >= 0 && x < W && y >= 0 && y < H) B[y * W + x] = typeof col === "string" ? rgb(col) : col; };
+  /* one part: fill, shade on the right and below, light on the upper left, ink round it */
+  const part = (x0, y0, x1, y1, f, [a, d, h], o = {}) => { x0 = Math.floor(x0) - 2; y0 = Math.floor(y0) - 2; const w = Math.ceil(x1) + 3 - x0, g = Math.ceil(y1) + 3 - y0, M = new Uint8Array(w * g), A = rgb(a), D = rgb(d), L = rgb(h), at = (x, y) => x >= 0 && y >= 0 && x < w && y < g && M[y * w + x], s = o.sh == null ? 2 : o.sh;
+    for (let y = 0; y < g; y++) for (let x = 0; x < w; x++) M[y * w + x] = f(x + x0 + .5, y + y0 + .5) ? 1 : 0;
+    for (let y = 0; y < g; y++) for (let x = 0; x < w; x++) if (at(x, y)) dot(x + x0, y + y0, s && (!at(x + s, y) || !at(x + s - 1, y + s)) ? D : o.hl && !at(x - 2, y - 2) && at(x - 1, y - 1) ? L : A); else if (!o.no && (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) dot(x + x0, y + y0, INK); };
+  const ell = (cx, cy, rx, ry, p = 2) => (x, y) => Math.pow(Math.abs(x - cx) / rx, p) + Math.pow(Math.abs(y - cy) / ry, p) < 1;
+  const cap = (ax, ay, ar, bx, by, br) => (x, y) => { const dx = bx - ax, dy = by - ay, k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * k, y - ay - dy * k) < ar + (br - ar) * k; };
+  const any = (...f) => (x, y) => f.some(g => g(x, y));
+  const curve = (P, y) => { for (let i = 1; i < P.length; i++) if (y <= P[i][0]) { const [a, p, q] = P[i - 1], [b, r, u] = P[i], k = Math.max(0, (y - a) / (b - a)), e = k * k * (3 - 2 * k); return mix(p + (r - p) * e, q + (u - q) * e); } const z = P[P.length - 1]; return mix(z[1], z[2]); };
+  const dy = up ? 0 : 1, hy = dy, flex = girl ? t >= 1 ? 1 : 0 : t >= 1 ? 2 : t >= .8 ? 1 : 0;
+  const hr = c.hair, C0 = 36 + hy;   /* centre of the skull */
+
+  /* behind the body */
+  if (key === "f3") part(-30, 30, 30, 92, (x, y) => y > C0 && y < 88 + hy - (Math.abs(x) % 7 < 2 ? 3 : 0) && Math.abs(x) < 27 + Math.sin(y / 9) * 1.2, hr);
+  if (key === "f") { part(18, 8, 56, 70, any(cap(23, 20 + hy, 6, 39, 24 + hy, 9), cap(39, 24 + hy, 9, 43 + (up ? 1 : 0), 46 + hy, 8), cap(43 + (up ? 1 : 0), 46 + hy, 8, 37 + (up ? 2 : 0), 65 + hy, 1.5)), hr, {hl: 1}); for (let i = 0; i < 20; i++) { dot(39 + Math.sin(i / 7) * 3, 26 + i + hy, hr[1]); dot(35 + Math.sin(i / 6) * 5, 20 + i * .6 + hy, hr[2]); } }
+  if (key === "c") part(8, 70, 54, 118, any(cap(8, 100, 3.5, 34, 104, 3.5), cap(34, 104, 3.5, 42, 88 + (up ? 0 : 3), 3.5)), SK);
+
+  /* legs and shoes */
+  const legX = girl ? mix(10.8, 7.5) : mix(10.8, 8), foot = legX + (girl ? mix(0, 2.5) : mix(0, 4)), lr = girl ? [mix(11.8, 6.4), mix(8, 3.7)] : [mix(11, 7.2), mix(7.6, 4.3)];
+  [-1, 1].forEach(q => { const L = cap(q * legX, 95, lr[0], q * foot, 117, lr[1]); part(-30, 86, 30, 122, L, SK);
+    part(-30, 86, 30, 122, (x, y) => L(x, y) && y < (girl && !pet ? 115 : 106), BLK, {no: 1});
+    if (girl && !pet) for (let y = 97; y < 113; y++) dot(q * (legX + (foot - legX) * (y - 95) / 22) - 1.5, y, BLK[2]);
+    if (!pet) part(-34, 114, 34, 126, (x, y) => ell(q * (foot + 1.5), 121, 7.5, 5.2, 2.4)(x, y) && y < 124, ["#FFFFFF", "#BFC3DA", "#FFFFFF"]);
+    else part(-34, 114, 34, 126, (x, y) => ell(q * (foot + 1), 121, 7, 5, 2.2)(x, y) && y < 124, SK); });
+
+  /* torso and arms */
+  const T = girl ? [[62, 10, 9], [68, 15.5, 12.4], [74, 19.5, 12.4], [83, 24, 8.2], [91, 23, 12.5], [97, 20, 11.5]] : [[62, 11, 12], [67, 16.5, 19], [74, 21, 19], [84, 26, 11.4], [91, 24, 10.4], [97, 19.5, 10.4]];
+  const body = (x, y) => y > 61 + dy && y < 97 && Math.abs(x) < curve(T, y - (y < 92 ? dy : 0)), sh = curve(T, 68) - 2;
+  const ar = girl ? [mix(6.2, 3.9), mix(5, 3.2)] : [mix(6.6, 6.6), mix(5.4, 4.8)], fist = girl ? 4.2 : mix(5, 5.8), arms = [];
+  [-1, 1].forEach(q => { const on = flex === 2 || flex === 1 && q > 0 || bells && q > 0 && flex < 2, S = [q * sh, 69 + dy], out = curve(T, 83);
+    if (on) { const e = (girl ? 27 : mix(28, 37)) + (bells ? 6 : 0), E = [q * e, (girl ? 72 : 70) + dy], F = [q * (e + (girl ? 5 : -1)), (girl ? 53 : mix(56, 47)) + dy + (up ? -1 : 0)], g = [cap(...S, ar[0], ...E, ar[0] - .6), cap(...E, ar[0] - .8, ...F, ar[1]), ell(...F, fist, fist)]; if (!girl && flex) g.push(ell(q * (e - 12), 63.5 + dy, 7.5, 7 + (up ? 1.2 : 0))); arms.push({q, on, f: any(...g), F}); }
+    else if (girl || t >= .4) { const E = [q * (out + (girl ? 9 : 10)), 80 + dy], F = [q * (curve(T, 90) - 1), 89 + dy]; arms.push({q, f: any(cap(...S, ar[0], ...E, ar[1] + .4), cap(...E, ar[1] + .4, ...F, ar[1]), ell(...F, fist - .4, fist - .4)), F}); }
+    else { const F = [q * (out + 4), 90 + dy]; arms.push({q, f: any(cap(...S, ar[0], q * (out + 3), 80 + dy, ar[1] + .6), cap(q * (out + 3), 80 + dy, ar[1] + .6, ...F, ar[1]), ell(...F, fist - .3, fist - .3)), F}); } });
+  const joined = arms.filter(a => a.on && !girl);
+  part(-50, 38, 50, 99, joined.length ? any(body, ...joined.map(a => a.f)) : body, SK, {hl: 1});
+  const neck = (x, y) => !ell(0, 61 + dy, girl ? 8.5 : 7.5, 7.5)(x, y);
+  if (pet) part(-14, 66, 14, 94, (x, y) => body(x, y) && ell(0, 82 + dy, mix(13, 7.5), 12)(x, y), [c.fur[2], c.fur[2], c.fur[2]], {no: 1, sh: 0});
+  if (girl) part(-26, 60, 26, 82, (x, y) => body(x, y) && y < 77 + dy && neck(x, y), BLK, {no: 1, hl: 1});
+  else if (t < .6 && !pet) part(-26, 60, 26, 92, (x, y) => body(x, y) && y < mix(85, 92) + dy + (Math.abs(x) < 9 ? 1 : 0) && neck(x, y) && !ell(sh + 5, 68 + dy, 6, 8)(x, y) && !ell(-sh - 5, 68 + dy, 6, 8)(x, y), BLK, {no: 1, hl: 1});
+  part(-26, 88, 26, 99, (x, y) => body(x, y) && y > 90, BLK, {no: 1});
+  const ln = (a, b, y, col) => { for (let x = a; x < b; x++) { dot(x, y, col || LINE); dot(-x - 1, y, col || LINE); } };
+  if (girl || t < .6) dot(0, 85 + dy, LINE), dot(-1, 85 + dy, LINE);
+  if (girl && t >= .8) for (let y = 79; y < 83; y++) dot(-.5, y + dy, LINE);
+  if (!girl && t >= .6) { ln(1, mix(8, 13), 75 + dy); ln(mix(8, 13), mix(9, 15), 74 + dy); for (let y = 68; y < 75; y++) { dot(0, y + dy, LINE); } if (t >= .8) [79, 83, 87].slice(0, t >= 1 ? 3 : 2).forEach(y => ln(2, 7, y + dy)); if (t >= .8) for (let y = 78; y < 89; y++) dot(0, y + dy, LINE); }
+  arms.forEach(a => { if (!joined.includes(a)) part(-50, 40, 50, 98, a.f, SK, {hl: 1}); });
+  joined.forEach(a => { if (flex) for (let i = 0; i < 6; i++) dot(a.q * (24 + i), 71 + dy + (i > 3 ? -1 : 0), LINE); });
+  arms.forEach(a => { if (!bells || !a.on) return; const [x, y] = [a.F[0], a.F[1] - 1]; part(x - 13, y - 3, x + 13, y + 3, (u, v) => Math.abs(u - x) < 9 && Math.abs(v - y) < 1.3, ["#C9CDE0", "#8F94B0", "#FFFFFF"], {sh: 0}); [-1, 1].forEach(q => part(x - 15, y - 8, x + 15, y + 8, (u, v) => Math.abs(u - x - q * 9) < 2.6 && Math.abs(v - y) < 6, ["#F0384F", "#A81F35", "#FF8A98"], {hl: 1})); part(x - 5, y - 4, x + 5, y + 4, ell(x, y, 3.4, 3.4), SK); });
+
+  /* head */
+  const rx = mix(28.5, 23.5), face = (x, y) => { const v = (y - 41 - hy) / 21.5; return Math.abs(v) < 1 && Math.abs(x) < rx * Math.pow(1 - Math.pow(Math.abs(v), 2.4), 1 / 2.4) + (v > 0 ? mix(2.4, 0) * Math.sin(Math.PI * v) : 0); };
+  if (pet) { const cat = key === "c"; [-1, 1].forEach(q => { const e = cat ? (x, y) => { const k = (y - 8 - hy) / 20, m = q * 17; return k > 0 && k < 1 && Math.abs(x - m + q * (1 - k) * -3) < k * 11; } : ell(q * 20, 20 + hy, 9, 9), i = cat ? (x, y) => { const k = (y - 14 - hy) / 16; return k > 0 && k < 1 && Math.abs(x - q * 17 + q * (1 - k) * -2) < k * 6; } : ell(q * 20, 21 + hy, 5, 5); part(-34, 4, 34, 32, e, SK, {hl: 1}); part(-34, 4, 34, 32, i, cat ? ["#FFB3C7", "#F08FAA", "#FFFFFF"] : [c.fur[2], "#D9B27F", "#FFFFFF"], {no: 1}); }); }
+  else if (key !== "f3") [-1, 1].forEach(q => { part(-34, 38, 34, 54, ell(q * (rx + .5), 46 + hy, 4.6, 5.6), SK); dot(q * (rx + 1.5), 46 + hy, LINE); dot(q * (rx + 1.5), 47 + hy, LINE); });
+  part(-30, 18, 30, 64, face, SK, {hl: 0});
+  /* face */
+  const Y = 44 + hy, both = (x, y, col) => { dot(x, y, col); dot(-x - 1, y, col); };
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) if (ell(4.5, 2.5, 4.6, 2.5)(x + .5, y + .5)) both(13 + x, Y + 9 + y, pet && key === "b" ? "#F08A6E" : (x + y) % 2 && (y === 0 || y === 4) ? "#FFC2C0" : "#FF9FAC");
+  if (pet) { [[-1, 0], [1, 0]].forEach(([q]) => part(-20, 40, 20, 58, ell(q * 11.5, Y + 4.5, 4, 5), ["#1A1424", "#1A1424", "#1A1424"], {no: 1})); [-13, 10].forEach(x => { dot(x, Y + 1, "#FFFFFF"); dot(x + 1, Y + 1, "#FFFFFF"); dot(x, Y + 2, "#FFFFFF"); dot(x + 1, Y + 2, "#FFFFFF"); dot(x + 3, Y + 6, "#8A86A0"); });
+    if (key === "b") part(-9, 50, 9, 62, ell(0, Y + 11, 8, 5.5), [c.fur[2], c.fur[2], c.fur[2]], {no: 1}); for (let x = -2; x < 2; x++) { dot(x, Y + 8, key === "b" ? INK : "#F08FAA"); if (x > -2 && x < 1) dot(x, Y + 9, key === "b" ? INK : "#F08FAA"); } }
+  else { const E = girl ? ["..kkkkk..", ".kkkkkkkk", "kkaaaakkk", ".kaaaaak.", ".kaakkak.", ".kaakkak.", ".kbaaabk.", ".kbbbbbk.", "..kbbbk..", "...kkk..."] : [".kkkkkkk.", "kkkkkkkkk", ".kaaaakk.", ".kaakkak.", ".kaakkak.", ".kbaaabk.", ".kbbbbbk.", "..kkkkk.."], off = girl ? 0 : 2;
+    E.forEach((r, y) => [...r].forEach((q, x) => { if (q !== ".") both(6 + x, Y + y + off, q === "k" ? INK : q === "a" ? c.eye[0] : c.eye[1]); }));
+    [-13, 7].forEach(x => { for (let i = 0; i < 6; i++) dot(x + 1 + i % 2, Y + off + 2 + (i >> 1), "#FFFFFF"); dot(x + 4, Y + off + 6, "#FFFFFF"); });
+    if (girl) { both(15, Y, INK); both(15, Y + 1, INK); both(14, Y - 1, INK); for (let x = 7; x < 13; x++) both(x, Y - 4 - (x > 8 && x < 12 ? 1 : 0), hr[1]); } else for (let x = 6; x < 15; x++) { both(x, Y - 2 + (x > 12 ? 1 : 0), hr[1]); if (x < 13) both(x, Y - 1, hr[1]); } }
+  const m = Y + 11 + (pet ? 0 : 1); if (t >= .4) { for (let x = -4; x < 4; x++) dot(x, m, INK); [[1, 3, "#8E2338"], [2, 3, "#F0506A"], [3, 2, "#FF8A98"]].forEach(([y, w, col]) => { for (let x = -w; x < w; x++) dot(x, m + y, col); both(w, m + y, INK); }); for (let x = -2; x < 2; x++) dot(x, m + 4, INK); } else { both(3, m, INK); both(2, m + 1, INK); both(1, m + 1, INK); both(0, m, pet ? INK : SK[1]); }
+  if (key === "c") [[20, 8], [20, 12]].forEach(([x, y], i) => { for (let k = 0; k < 9; k++) both(x + k, Y + y + (i ? k >> 2 : -(k >> 2)), INK); });
+
+  /* hair: the cap above a hairline, then strands */
+  if (!pet) { const R = rx + 3, dome = ell(0, C0 + 1, R, 28, 2.15), jag = (x, n, d) => { const k = ((x % n) + n) % n / n; return d * (k < .5 ? k * 2 : 2 - k * 2); };
+    const line = {f: x => (x < 9 ? 27 + (9 - x) * .42 : 27 + (x - 9) * .9) + jag(x + 3, 9, 4), f2: x => 34 + jag(x, 8, 6) - Math.abs(x) * .05, f3: x => 35 + jag(x + 2, 10, 6), m: x => 27 + jag(x + 2, 8, 8), m2: x => 19 + Math.pow(Math.abs(x), 1.12) * .72 + jag(x, 7, 3), m3: x => 29 + jag(x + 1, 9, 9)}[key], side = {f: 58, f2: 58, f3: 70, m: 44, m2: 46, m3: 48}[key], sw = {f: 4.5, f2: 5, f3: 7, m: 3, m2: 3.5, m3: 3.5}[key];
+    if (key === "f2") [-1, 1].forEach(q => { part(-38, 0, 38, 26, ell(q * 23, 12 + hy, 10, 9.5), hr, {hl: 1}); for (let i = 0; i < 9; i++) { dot(q * 23 - 4 + i, 12 + hy + Math.round(Math.sin(i / 2.5) * 3), hr[1]); } for (let i = 0; i < 5; i++) dot(q * 23 - 5 + i, 6 + hy - (i > 1 ? 1 : 0), hr[2]); });
+    const top = key === "m" ? any(dome, ...[[-9, 13, -13, 5], [2, 12, 0, 4], [12, 14, 13, 6]].map(([a, b, d, e]) => cap(a, b + hy, 6, d, e + hy, 1.5))) : dome;
+    const hair = (x, y) => top(x, y) && y < line(x) + hy || Math.abs(x) > R - sw && Math.abs(x) < R && y > 30 && y < side + hy - Math.max(0, R - Math.abs(x) - 2) * 2;
+    part(-34, 0, 34, 74, hair, hr, {sh: 3});
+    /* shine and strands follow the skull */
+    for (let y = 8; y < 60; y++) for (let x = -R; x < R; x++) { if (!hair(x + .5, y + .5) || !hair(x + 3, y + .5) || !hair(x - 2, y + .5)) continue; const d = Math.hypot((x + .5) / R, (y - C0) / 28), s = ((Math.round(x * 1.0) % 7) + 7) % 7; if (y < C0 - 8 && d > .62 && d < .62 + [.14, .1, .16, .08, .13, .06, .11][s]) dot(x, y, hr[2]); else if (s === 3 && d < .55 && y > 20) dot(x, y, hr[1]); else if (s === 5 && d > .8 && y < 30) dot(x, y, hr[1]); }
+    for (let x = -22; x < 22; x++) for (let y = 24; y < 46; y++) if (!hair(x + .5, y + .5) && face(x + .5, y + .5) && (hair(x + .5, y - 1.5) || hair(x + .5, y - 2.5)) && y < Y - 2) dot(x, y, SK[1]);
+    if (key === "f") part(18, 12, 30, 28, ell(24.5, 19 + hy, 3.4, 5), ["#FFE14D", "#D9A92A", "#FFF6BF"], {hl: 1});
+    if (key === "f" || key === "m") part(-32, 12, 32, 30, (x, y) => { const u = y - hy - (19 - (1 - (x / R) ** 2) * -3); return dome(x, y) && u > -.5 && u < 5 && Math.abs(x) < R; }, key === "f" ? ["#FF7DB8", "#D14E8C", "#FFC0DC"] : ["#F0384F", "#A81F35", "#FF8A98"], {sh: 1});
+    if (key === "m3") { part(-34, 2, 34, 32, (x, y) => ell(0, 27 + hy, R + 1.5, 23, 2.3)(x, y) && y < 22 + hy, c.hat, {sh: 4, hl: 1}); part(-34, 14, 34, 34, (x, y) => Math.abs(x) < R + 2.2 && y > 20 + hy && y < 29 + hy - (1 - (x / R) ** 2) * -1, c.hat, {sh: 2}); for (let x = -26; x < 27; x += 4) for (let y = 22; y < 28; y++) dot(x, y + hy, c.hat[1]); part(-8, -2, 8, 10, ell(0, 5 + hy, 5.5, 5), ["#FFFFFF", "#C9CDE0", "#FFFFFF"]); }
+  }
+  if (t >= 1) [[-46, 22], [47, 14], [-50, 96], [50, 100]].forEach(([x, y], i) => { if (up === !!(i % 2)) for (let k = -3; k <= 3; k++) { dot(x + k, y, "#FFFFFF"); dot(x, y + k, "#FFFFFF"); } });
+  return B;
+}
+/* drawn once per look, then kept as a picture */
+function fig(key, t, up, size, cls, bells){ const id = [key, Math.round(t * 20), up, bells].join("|"); if (!figs[id]) { const c = document.createElement("canvas"); c.width = 112; c.height = 126; const g = c.getContext("2d"), D = g.createImageData(112, 126); new Uint32Array(D.data.buffer).set(figure(key, Math.round(t * 20) / 20, up, bells)); g.putImageData(D, 0, 0); figs[id] = c.toDataURL(); } return `<img class="px ${cls || ""}" src="${figs[id]}" width="${size}" height="${Math.round(size * 1.125)}" alt="">`; }
 /* halve the dot size: every dot becomes four, and stair-step corners are rounded off (Scale2x) */
 function finer(G){ const H = G.length, W = G[0].length, at = (x, y) => G[Math.max(0, Math.min(H - 1, y))][Math.max(0, Math.min(W - 1, x))], out = Array.from({length: H * 2}, () => Array(W * 2));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = G[y][x], a = at(x, y - 1), b = at(x + 1, y), l = at(x - 1, y), d = at(x, y + 1), o = out[y * 2], z = out[y * 2 + 1];
     o[x * 2] = l === a && l !== d && a !== b ? a : c; o[x * 2 + 1] = a === b && a !== l && b !== d ? b : c; z[x * 2] = d === l && d !== b && l !== a ? l : c; z[x * 2 + 1] = b === d && b !== a && d !== l ? b : c; }
   return out; }
-function figure(sex, t, up, bells){
-  const W = 56, H = 58, G = Array.from({length: H}, () => Array(W).fill(".")), f = sex === "f", mix = (a, b) => a + (b - a) * t, C = 28;
-  const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < W && y >= 0 && y < H) G[y][x] = c; }, bar = (y, hw, c, cx) => { hw = Math.round(hw); for (let x = -hw; x < hw; x++) put((cx || C) + x, y, c); };
-  const curve = (pts, y) => { for (let i = 1; i < pts.length; i++) if (y <= pts[i][0]) { const [y0, a, b] = pts[i - 1], [y1, c, d] = pts[i], k = (y - y0) / (y1 - y0), e = k * k * (3 - 2 * k); return mix(a + (c - a) * e, b + (d - b) * e); } const z = pts[pts.length - 1]; return mix(z[1], z[2]); };
-  /* rows: [y, soft half-width, fit half-width] */
-  const torso = f ? [[18, 7, 6], [21, 10, 9], [25, 12, 8], [29, 15, 6], [32, 15.4, 7.6], [37, 14, 10.4]] : [[18, 8, 10], [21, 11, 14], [25, 13, 13], [30, 16, 7], [34, 15.4, 6.4], [37, 13, 7]];
-  const leg = f ? [[37, 7.4, 5.4], [42, 7, 4.5], [48, 5.4, 3.1], [54, 4, 2]] : [[37, 6.5, 3.6], [43, 6, 4], [48, 4.6, 3], [54, 3.6, 2.4]], legX = mix(7, f ? 5 : 4);
-  for (let y = 37; y <= 54; y++) [-1, 1].forEach(q => bar(y, curve(leg, y), f || y < 44 ? "d" : "s", C + q * Math.round(legX)));
-  [-1, 1].forEach(q => { for (let y = 55; y <= 56; y++) bar(y, f && t > .7 ? 2.5 : 3, "w", C + q * Math.round(legX + .6)); });
-  const dy = up ? 0 : 1;   /* breathing */
-  const aw = f ? mix(2.6, 2.1) : mix(2.8, 2.7), sh = curve(torso, 21), hand = Math.max(curve(torso, 33), sh) + mix(2.6, f ? 4 : 3);
-  [-1, 1].forEach(q => { for (let y = 20; y <= 35; y++) { const k = (y - 20) / 15, cx = sh - .5 + (hand - sh + .5) * Math.min(1, k * 1.5), bulge = !f && y > 22 && y < 28 ? t * .9 : 0; bar(y + dy, aw + bulge, "s", C + q * Math.round(cx)); }
-    if (bells) { const x = C + q * Math.round(hand); for (let i = -5; i < 5; i++) put(x + i, 36 + dy, "g"); [-5, -4, 3, 4].forEach(i => { for (let j = -2; j <= 2; j++) put(x + i, 36 + dy + j, "w"); }); } });
-  const edge = (y, hw) => { if (y < 36) { ["-1", "1"].forEach(q => { const x = q < 0 ? C - hw - 1 : C + hw; if (G[y + dy][x] === "s") put(x, y + dy, t < .5 ? "c" : "e"); }); } };
-  for (let y = 18; y <= 38; y++) { const hw = Math.round(curve(torso, y)), top = f ? y >= 19 && y <= Math.round(mix(27, 25)) : false; bar(y + (y < 37 ? dy : 0), hw, y >= 35 ? "d" : top ? "d" : "s"); if (y > 21) edge(y, hw); }
-  if (f) [-4, 3].forEach(x => { put(C + x, 18 + dy, "d"); put(C + x, 17 + dy, "d"); });
-  /* belly: a soft fold that fades, then abs */
-  if (t < .5) { const w = Math.round(mix(6, 3)); for (let x = -w; x < w; x++) put(C + x, 33 + dy + (Math.abs(x) > w - 3 ? -1 : 0), "c"); }
-  put(C, 31 + dy, "e");
-  if (!f) { const cw = Math.round(mix(5, 8)); [-1, 1].forEach(q => { for (let i = 1; i <= cw; i++) put(C + q * i - (q < 0 ? 0 : 1), 25 + dy + (i > cw - 2 ? -1 : 0), t < .5 ? "c" : "e"); }); if (t >= .6) for (let y = 23; y <= 25; y++) { put(C - 1, y + dy, "e"); put(C, y + dy, "e"); }
-    if (t >= .7) { const n = t >= 1 ? 3 : t >= .85 ? 2 : 1; for (let i = 0; i < n; i++) [-1, 1].forEach(q => { for (let k = 1; k <= 3; k++) put(C + q * k - (q < 0 ? 0 : 1) + q, 28 + i * 2 + dy, "e"); }); } }
-  else if (t >= .8) for (let y = 28; y <= 29; y++) put(C, y + dy, "e");   /* one soft centre line; two long ones read as ribs */
-  for (let y = 15; y <= 18; y++) bar(y + dy, mix(4.5, f ? 2.6 : 3.4), "s");
-  /* head */
-  if (f) { const x0 = Math.round(mix(10.4, 9.2)), sw = up ? 1 : 0; [[1, 1, 5], [2, 0, 7], [3, 0, 8], [4, 2, 9], [5, 3, 9], [6, 3, 9], [7, 4, 9], [8, 4, 9], [9, 4, 9], [10, 4, 9], [11, 4, 9], [12, 4, 8], [13, 4, 8], [14, 4, 7], [15, 5, 7], [16, 5, 6]].forEach(([y, a, b]) => { for (let x = a; x <= b; x++) put(C + x0 + x + (y > 8 ? sw : 0), y + dy, "h"); }); [2, 3, 4].forEach(y => put(C + x0, y + dy, "y")); }
-  /* finer dots, then light from the left: a shaded right side, a highlight on the hair, a sheen on the clothes */
-  const N = finer(G), UP = 10; for (let i = 0; i < UP; i++) N.unshift(Array(112).fill("."));
-  { const Y = 2 * dy + UP, X = 56, dot = (x, y, c) => { if (N[y + Y] && x >= 0 && x < 112) N[y + Y][x] = c; }, row = (y, a, b, c) => { for (let x = a; x < b; x++) dot(X + x, y, c); }, both = (y, a, b, c) => { row(y, a, b, c); row(y, -b, -a, c); };
-    /* round head, fullest at the cheeks */
-    const rx = mix(21, 18.6), half = y => { const v = (y - 15.5) / 20.5; return Math.abs(v) >= 1 ? 0 : Math.round(rx * Math.pow(1 - Math.pow(Math.abs(v), 2.3), 1 / 2.3) + (v > 0 ? mix(2, .6) * Math.sin(Math.PI * Math.min(1, v * 1.15)) : 0)); };
-    for (let y = -4; y <= 35; y++) row(y, -half(y), half(y), "s");
-    if (!f) both(20, half(20), half(20) + 1, "s"), [21, 22, 23].forEach(y => both(y, half(y), half(y) + 2, "s"));
-    /* hair, headband, fringe */
-    for (let y = -6; y <= 12; y++) { const v = (y - 15.5) / 22; row(y, -Math.round((rx + 1) * Math.pow(1 - Math.pow(Math.abs(v), 2.3), 1 / 2.3)), Math.round((rx + 1) * Math.pow(1 - Math.pow(Math.abs(v), 2.3), 1 / 2.3)), "h"); }
-    if (!f) [[-11, 5, -5], [-3, 5, -7], [6, 5, -5]].forEach(([x, w, y]) => { row(y, x, x + w, "h"); row(y - 1, x + 2, x + w, "h"); });
-    for (let y = 6; y <= 8; y++) row(y, -half(y) - 1, half(y) + 1, "y");
-    if (f) { for (let y = 9; y <= 24; y++) both(y, half(y) - (y < 17 ? 4 : y < 21 ? 3 : 2), half(y) + 1, "h"); for (let y = 9; y <= 14; y++) { const g = (y - 9) * 3; row(y, -half(y), 4 - g, "h"); row(y, 4 + g, half(y), "h"); if (y > 9) row(y, 4 - g, 4 + g, "s"); } }
-    else { for (let y = 9; y <= 17; y++) both(y, half(y) - 2, half(y) + 1, "h"); for (let y = 9; y <= 12; y++) for (let x = -half(y) + 2; x < half(y) - 2; x++) dot(X + x, y, (x + 40) % 9 < 9 - (y - 9) * 2.4 ? "h" : "s"); }
-    /* big shiny eyes, rosy cheeks, always a smile */
-    const ex = 6; both(18, ex + 1, ex + 4, "k"); for (let y = 19; y <= 23; y++) both(y, ex, ex + 5, "k"); both(24, ex + 1, ex + 4, "k");
-    [-ex - 5, ex].forEach(x => { row(19, x + 1, x + 3, "w"); row(20, x + 1, x + 3, "w"); row(22, x + 3, x + 4, "w"); });
-    if (f) { both(17, ex + 3, ex + 5, "k"); both(18, ex + 4, ex + 6, "k"); } else both(15, ex, ex + 4, "j");
-    both(25, 12, 16, "p"); both(26, 11, 17, "p"); both(27, 12, 16, "p");
-    both(25, 2, 4, "k"); if (t >= .4) { row(26, -3, 3, "k"); row(27, -3, 3, "r"); row(28, -2, 2, "r"); both(27, 3, 4, "k"); both(28, 2, 3, "k"); row(29, -2, 2, "k"); } else { both(26, 1, 3, "k"); row(27, -1, 1, "k"); } }
-  const M = N.map(x => x.slice()), skin = c => "secpkwr".includes(c);
-  N.forEach((row, y) => row.forEach((c, x) => { const R = k => row[x + k] || ".", L = k => row[x - k] || ".", up1 = (N[y - 1] || [])[x] || ".";
-    if (c === "s" && [1, 2].some(k => !skin(R(k)))) M[y][x] = "q"; else if (c === "h") { if ([1, 2].some(k => R(k) !== "h" && R(k) !== "y")) M[y][x] = "j"; else if (up1 === "h" && ((N[y - 2] || [])[x] || ".") !== "h" && L(3) === "h" && R(5) === "h") M[y][x] = "i"; }
-    else if (c === "d" && f && L(2) === "d" && L(3) !== "d" && y > 78 + UP) M[y][x] = "u"; }));
-  const out = M.map((row, y) => row.map((c, x) => c !== "." ? c : [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([a, b]) => { const z = (M[y + a] || [])[x + b]; return z && z !== "."; }) ? "l" : "."));
-  if (t >= 1) [[14, 16], [96, 10], [104, 32], [8, 88]].forEach(([x, y], i) => { if (up === !!(i % 2)) [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]].forEach(([a, b]) => { if ((out[y + UP + b] || [])[x + a] === ".") out[y + UP + b][x + a] = "w"; }); });
-  return out.map(x => f ? x.join("") : x.join("").replace(/d/g, "b"));
-}
-const heroSvg = (sex, t, size, bells) => `<div class="hero" style="width:${size}px">${px(figure(sex, t, false, bells), size, "f1")}${px(figure(sex, t, true, bells), size, "f2")}</div>`;
+const heroSvg = (key, t, size, bells) => `<div class="hero" style="width:${size}px">${fig(key, t, false, size, "f1", bells)}${fig(key, t, true, size, "f2", bells)}</div>`;
 const HT = ["..kk...kk..", ".krrk.krrk.", "krwrrkrrrrk", "krrrrrrrrrk", "krrrrrrrrrk", ".krrrrrrrk.", "..krrrrrk..", "...krrrk...", "....krk....", ".....k....."];
 /* one heart = one workout, half a heart = volume bonus */
 const heart = (f, size) => px(HT.map(t => [...t].map((c, x) => c === "r" || c === "w" ? f >= 1 || f > 0 && x < 5 || f > 0 && x === 5 ? c : "n" : c).join("")), size);
@@ -782,7 +830,7 @@ function sceneSky(R, O){ const q = rnd(5), w = 160, h = 160; R(0, 0, w, h, "#0B0
   [[30, 70], [120, 110], [84, 34]].forEach(([x, y]) => { R(x - 1, y, 3, 1, "#A99BFF"); R(x, y - 1, 1, 3, "#A99BFF"); }); }
 function sceneRidge(R){ const w = 160; for (let x = 0; x < w; x++) { const t = 5 + Math.sin(x / 25.46) * 3 + Math.sin(x / 8.49) * 2; R(x, 0, 1, Math.round(t + 5), "#1B1752"); R(x, 0, 1, Math.round(t), "#2E2280"); R(x, 0, 1, Math.max(1, Math.round(t - 4)), "#4A35B0"); } }
 document.documentElement.style.setProperty("--sky", `url(${paint(160, 160, sceneSky)})`); document.documentElement.style.setProperty("--ridge", `url(${paint(160, 18, sceneRidge)})`);
-const pickHero = () => `<div class="pickh">${[["f", "여자"], ["m", "남자"]].map(([k, n]) => `<button type="button" data-a="sex" data-k="${k}" aria-pressed="${db.hero === k}">${px(figure(k, 0, true), 72)}<b>${n}</b></button>`).join("")}</div>`;
+const pickHero = () => `<div class="pickh">${Object.entries(CH).map(([k, {n}]) => `<button type="button" data-a="sex" data-k="${k}" aria-pressed="${!!db.hero && charOf(db.hero) === k}">${fig(k, .4, true, 64)}<b>${n}</b></button>`).join("")}</div>`;
 function fitLine(F){ const left = Math.ceil(FULL - F.pts), d = +today().slice(8); return F.t >= 1 ? "이번 달 몸 완성! 다음 달 1일에 다시 말랑해져요" : !F.days ? d <= 3 ? "새 달, 다시 말랑!" : "첫 운동을 기다리고 있어요" : `${left}번 더 하면 몸짱 완성`; }
 const meTitle = () => +today().slice(5, 7) + "월의 " + (heroName() || "나");
 const heroName = () => typeof db.heroName === "string" ? db.heroName.slice(0, 8) : "";
@@ -796,8 +844,8 @@ function openGame(){
   const now = today().slice(0, 7), F = monthFit(now), first = db.logs.filter(trained).reduce((m, l) => l.date < m ? l.date : m, now).slice(0, 7), past = []; for (let m = addM(now, -1); m >= first && past.length < gameN; m = addM(m, -1)) past.push(m);
   const more = past.length && addM(past[past.length - 1], -1) >= first, l = logOf(today());
   openDlg(head(esc(meTitle())) + `<section class="card"><div class="bigst"><img class="scene" src="${scene(isDay())}" alt="">${gauge(F.pts, 24)}${heroSvg(db.hero, F.t, 216, !!l && trained(l))}</div><p style="margin:0;text-align:center"><b style="color:var(--num);font-size:1.3rem">${shapeName(F.t)}</b></p><p class="num" style="margin:0;text-align:center">운동 ${F.days}일${F.plus ? ` + 볼륨 보너스 ${F.plus}번` : ""} = 하트 ${F.pts}개<br><span class="hint">${fitLine(F)}</span></p><div style="margin-top:12px">${heroBox()}</div></section>
-    <section class="card"><h2>이렇게 바뀌어요</h2><div class="album">${[0, .4, .8, 1].map(t => `<div>${px(figure(db.hero, t, true), 60)}하트 ${t * FULL}</div>`).join("")}</div><p class="hint">운동한 날마다 하트 1개, 같은 부위를 한 지난 5번 평균만큼 볼륨을 채우면 반 개를 더 줘요. 유산소나 플랭크만 한 날도 1개예요. 쉬었다고 다시 찌지는 않고, 매달 1일에 처음으로 돌아가요.</p></section>
-    ${past.length ? `<section class="card"><h2>지난달 앨범</h2><div class="album y num">${past.map(m => { const p = monthFit(m); return `<div>${px(figure(db.hero, p.t, true), 60)}<b>${m.slice(2).replace("-", ".")}</b>${p.days}일</div>`; }).join("")}</div>${more ? `<button class="btn full" style="margin-top:10px" data-a="gamemore">더 보기</button>` : ""}</section>` : ""}
+    <section class="card"><h2>이렇게 바뀌어요</h2><div class="album">${[0, .4, .8, 1].map(t => `<div>${fig(db.hero, t, true, 64)}하트 ${t * FULL}</div>`).join("")}</div><p class="hint">운동한 날마다 하트 1개, 같은 부위를 한 지난 5번 평균만큼 볼륨을 채우면 반 개를 더 줘요. 유산소나 플랭크만 한 날도 1개예요. 쉬었다고 다시 찌지는 않고, 매달 1일에 처음으로 돌아가요.</p></section>
+    ${past.length ? `<section class="card"><h2>지난달 앨범</h2><div class="album y num">${past.map(m => { const p = monthFit(m); return `<div>${fig(db.hero, p.t, true, 64)}<b>${m.slice(2).replace("-", ".")}</b>${p.days}일</div>`; }).join("")}</div>${more ? `<button class="btn full" style="margin-top:10px" data-a="gamemore">더 보기</button>` : ""}</section>` : ""}
     <section class="card"><h2>캐릭터</h2>${pickHero()}</section>`);
 }
 let gameN = 12;
@@ -812,13 +860,17 @@ const dec = v => !v ? null : "stringValue" in v ? v.stringValue : "booleanValue"
 async function fb(path, body, pre){
   const q = new URLSearchParams({key: FBK}); if (pre) q.set(pre === "new" ? "currentDocument.exists" : "currentDocument.updateTime", pre === "new" ? "false" : pre);
   const res = await fetch(FB + path + "?" + q, body ? {method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify({fields: enc(body).mapValue.fields})} : {cache: "no-store"});
-  if (res.status === 404 && !body) return null; const j = await res.json().catch(() => ({})); if (!res.ok) throw Object.assign(new Error("fb"), {code: j.error && j.error.status || res.status});
+  if (res.status === 404 && !body) return null; const j = await res.json().catch(() => ({})); if (!res.ok) { const code = j.error && j.error.status || res.status;
+    if (code === "PERMISSION_DENIED" && body && body.participants && body.participants.some(x => CH[x.color] && x.color !== "f" && x.color !== "m") && !lsNum(PLAIN)) { const r = await fb(path, {...body, participants: body.participants.map(x => CH[x.color] ? {...x, color: CH[x.color].b === "m" ? "blue" : "pink"} : x)}, pre); lsPut(PLAIN, 1); return r; }
+    throw Object.assign(new Error("fb"), {code}); }
   return {data: dec({mapValue: {fields: j.fields || {}}}), at: j.updateTime};
 }
 const fbErr = e => toast(e.code === "PERMISSION_DENIED" ? "저장이 거부됐어요. Firebase 보안 규칙을 확인해 주세요" : e.code === "RESOURCE_EXHAUSTED" ? "오늘 무료 사용량을 다 썼어요. 내일 다시 돼요" : navigator.onLine === false ? "인터넷 연결을 확인해 주세요" : "연결하지 못했어요. 잠시 뒤 다시 해 주세요", 4000);
 const roomDoc = ps => ({title: ROOM_T, rules: "", participants: ps, battle: {on: false, period: "week", basis: "count", stake: ""}});
 const people = d => (d && Array.isArray(d.participants) ? d.participants : []).filter(x => x && typeof x.id === "string" && /^[A-Za-z0-9]{1,24}$/.test(x.id)).slice(0, MAXP);
-const meP = () => ({id: db.room.pid, name: db.room.name, color: db.hero === "m" ? "blue" : "pink", goal: {type: "daily"}});
+/* the first two characters keep the colours used so far; the others send their own key. If the server refuses that, fall back to the two colours */
+const PLAIN = KEY + ":plainLook", colorOf = k => { k = charOf(k); return k === "f" ? "pink" : k === "m" ? "blue" : lsNum(PLAIN) ? (CH[k].b === "m" ? "blue" : "pink") : k; }, lookOf = c => c === "blue" ? "m" : c === "pink" ? "f" : charOf(c);
+const meP = () => ({id: db.room.pid, name: db.room.name, color: colorOf(db.hero), goal: {type: "daily"}});
 const rndId = n => { const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"; return Array.from(crypto.getRandomValues(new Uint8Array(n)), b => abc[b % abc.length]).join(""); };
 const roomLink = id => location.origin + location.pathname + "#" + id;
 let mates_ = null, meetOn = false, syncing = false, again = false, joinId = null, pt = 0;   /* mates_: last known friends */
@@ -831,7 +883,7 @@ async function syncRoom(){   /* push my month when it changed, then read everybo
     const ym = today().slice(0, 7), F = monthFit(ym), my = JSON.stringify(recDays(F)), me = meP();
     const room = await editRoom(R.id, ps => { if (db.room !== R) return null; const o = ps.find(x => x.id === me.id); return !o ? (ps.length < MAXP ? [...ps, me] : null) : o.name !== me.name || o.color !== me.color ? ps.map(x => x === o ? me : x) : null; });
     const list = await Promise.all(people(room.data).map(async q => { const own = q.id === me.id, d = await fb(`rooms/${R.id}/records/${q.id}_${ym}`); const days = d && d.data.days && typeof d.data.days === "object" ? d.data.days : {}; if (own && (!d || JSON.stringify(Object.fromEntries(Object.entries(days).sort((a, b) => a[0] < b[0] ? -1 : 1))) !== my)) await fb(`rooms/${R.id}/records/${me.id}_${ym}`, {pid: me.id, ym, days: recDays(F)});
-      const v = own ? Object.values(recDays(F)) : Object.values(days).slice(0, 31), plus = v.filter(x => x === "f").length; return {id: q.id, own, name: String(q.name || "친구").slice(0, 8), sex: q.color === "blue" ? "m" : "f", days: v.length, pts: v.length + plus / 2}; }));
+      const v = own ? Object.values(recDays(F)) : Object.values(days).slice(0, 31), plus = v.filter(x => x === "f").length; return {id: q.id, own, name: String(q.name || "친구").slice(0, 8), sex: lookOf(q.color), days: v.length, pts: v.length + plus / 2}; }));
     if (db.room === R) { mates_ = {ym, list: list.sort((a, b) => b.own - a.own), at: Date.now()}; if (meetOn && !document.querySelector("#dbody details[open]")) { const y = dlg.scrollTop; openMeet(); dlg.scrollTop = y; } else if (!dlg.open && tab === "log" && !(document.activeElement && document.activeElement.dataset.c)) render(); }
   } catch(e){ if (e.code === "GONE") { if (meetOn) toast("이 방을 찾을 수 없어요", 4000); } else if (meetOn) fbErr(e); }
   finally { syncing = false; if (again) { again = false; syncRoom(); } }
@@ -859,7 +911,7 @@ async function openJoin(id){
   try { d = await fb("rooms/" + id); } catch(e){ closeDlg(); fbErr(e); return; }
   if (joinId !== id || !dlg.open) return; if (!d || d.data.title !== ROOM_T) { closeDlg(); toast("이 초대 링크의 방을 찾을 수 없어요", 4000); return; }
   const ps = people(d.data), names = ps.map(x => String(x.name || "친구").slice(0, 8)), full = ps.length >= MAXP;
-  openDlg(head("친구 초대") + `<section class="card">${meetScene(ps.slice(0, 3).map(x => ({name: String(x.name || "친구").slice(0, 8), sex: x.color === "blue" ? "m" : "f", pts: 0}))).replace(/<br><em>.*?<\/em>/g, "")}<h2>${esc(names.join(", "))}님의 초대</h2>${full ? `<p>방이 가득 찼어요 (${MAXP}명).</p>` : `<p>운동할 때마다 캐릭터 몸이 좋아져요. 같이 해요!</p>${/KAKAOTALK|Instagram|NAVER|Line\//i.test(navigator.userAgent) ? `<p style="color:var(--num)">지금은 메신저 안에서 열렸어요. 여기서 참여하면 기록이 크롬이나 사파리와 따로 저장되니, 메뉴에서 <b>다른 브라우저로 열기</b>를 먼저 눌러 주세요.</p>` : ""}${db.room ? `<p class="hint">지금 있는 방에서는 나가게 돼요.</p>` : ""}${nameBox()}${db.hero ? "" : pickHero()}<button class="btn primary full" style="margin-top:12px" data-a="join">참여하기</button>${SHARE_NOTE}`}</section>`);
+  openDlg(head("친구 초대") + `<section class="card">${meetScene(ps.slice(0, 3).map(x => ({name: String(x.name || "친구").slice(0, 8), sex: lookOf(x.color), pts: 0}))).replace(/<br><em>.*?<\/em>/g, "")}<h2>${esc(names.join(", "))}님의 초대</h2>${full ? `<p>방이 가득 찼어요 (${MAXP}명).</p>` : `<p>운동할 때마다 캐릭터 몸이 좋아져요. 같이 해요!</p>${/KAKAOTALK|Instagram|NAVER|Line\//i.test(navigator.userAgent) ? `<p style="color:var(--num)">지금은 메신저 안에서 열렸어요. 여기서 참여하면 기록이 크롬이나 사파리와 따로 저장되니, 메뉴에서 <b>다른 브라우저로 열기</b>를 먼저 눌러 주세요.</p>` : ""}${db.room ? `<p class="hint">지금 있는 방에서는 나가게 돼요.</p>` : ""}${nameBox()}${db.hero ? "" : pickHero()}<button class="btn primary full" style="margin-top:12px" data-a="join">참여하기</button>${SHARE_NOTE}`}</section>`);
 }
 async function leaveRoom(R){ await editRoom(R.id, ps => ps.length > 1 && ps.some(x => x.id === R.pid) ? ps.filter(x => x.id !== R.pid) : null).catch(e => { if (e.code !== "GONE") throw e; }); await fb(`rooms/${R.id}/records/${R.pid}_${today().slice(0, 7)}`, {pid: R.pid, ym: today().slice(0, 7), days: {}}).catch(() => {}); }
 let busy = false; const once = f => async d => { if (busy) return; busy = true; try { await f(d); } catch(e){ fbErr(e); } finally { busy = false; } };
