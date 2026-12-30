@@ -15,10 +15,10 @@
 /* Galmuri11 (SIL OFL 1.1, workout-galmuri-license.txt) is served from here so the app looks the same offline */
 @font-face{font-family:"Galmuri11";src:url("workout-galmuri11.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Galmuri11";src:url("workout-galmuri11-bold.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{   /* one look only: black screen, one neon green; pink and cyan appear only where a second meaning is needed */
-  --bg:#050608; --surface:#0B0E11; --surface-2:#0F1D18; --ink:#E6FFF3; --muted:#8DA89C; --line:#2B5746; --soft:#1C332A;
+:root{   /* one look only: black screen, neon colours. --acc is the colour of the open tab (set in render), body parts have their own colours (PC) */
+  --bg:#050608; --surface:#0B0E11; --surface-2:color-mix(in srgb,var(--acc) 10%,#0B0E11); --ink:#F2F4FF; --muted:#A3A8BC; --line:color-mix(in srgb,var(--acc) 42%,#0B0E11); --soft:color-mix(in srgb,var(--acc) 18%,#0B0E11);
   --acc:#3DFFA2; --bad:#FF6F9F; --ok:#3DFFA2; --kg:#62D4FF; --smm:#FF8AC4;
-  --v1:#0D2A1F; --v2:#0F4430; --v3:#0F5F42; --v4:#0D7A53;
+  --v1:color-mix(in srgb,var(--acc) 14%,#0B0E11); --v2:color-mix(in srgb,var(--acc) 27%,#0B0E11); --v3:color-mix(in srgb,var(--acc) 40%,#0B0E11); --v4:color-mix(in srgb,var(--acc) 54%,#0B0E11);
   --f-display:"Galmuri11","Apple SD Gothic Neo","Malgun Gothic",sans-serif; --f-body:var(--f-display); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -121,15 +121,16 @@ body{-webkit-font-smoothing:none}
 h1,h2,h3,summary,b,.btn,.tiles b,.prev .big{font-weight:700!important}
 .card{box-shadow:none}
 .btn,.ic{border-color:var(--line);box-shadow:none}
-h1{color:var(--acc);text-shadow:0 0 10px rgba(61,255,162,.45)}
+h1{color:var(--acc);text-shadow:0 0 10px color-mix(in srgb,var(--acc) 50%,transparent)}
 .btn:active,.ic:active{transform:translateY(1px);box-shadow:none;border-color:var(--acc)}
-.btn.primary{background:var(--acc);color:#04140C;border-color:var(--acc);box-shadow:0 0 12px rgba(61,255,162,.3)}
+.btn.primary{background:var(--acc);color:#04140C;border-color:var(--acc);box-shadow:0 0 12px color-mix(in srgb,var(--acc) 35%,transparent)}
 .chip[aria-pressed="true"]{background:var(--acc);color:#04140C;border-color:var(--acc)}
 .item,.map,.seg{border-bottom:2px dotted var(--soft)}.src,th,td,.sug button{border-bottom-color:var(--soft)}
 .prev,.watch{border:1px solid var(--line)}
 .tabs{border-top-width:2px}.tabs div{grid-template-columns:repeat(5,1fr)}
 .tabs button span{height:24px;display:grid;place-items:center;filter:none;margin-bottom:2px}
-.tabs button[aria-current="page"]{color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}
+.tabs button span{color:var(--tc)}.tabs button[aria-current="page"]{color:var(--tc);box-shadow:inset 0 3px 0 var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}
+.pd{display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--pc);box-shadow:0 0 6px var(--pc)}
 .toast{background:#04140C;color:var(--acc);border:2px solid var(--acc)}
 .px{display:block;shape-rendering:crispEdges}
 .stage{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:8px 14px;margin-bottom:14px;border:2px solid var(--line);background:#000}
@@ -140,7 +141,7 @@ h1{color:var(--acc);text-shadow:0 0 10px rgba(61,255,162,.45)}
 @media (prefers-reduced-motion:no-preference){.hero .f1{animation:fr 1.2s steps(1) infinite}.hero .f2{animation:fr 1.2s steps(1) -.6s infinite}}
 @keyframes fr{0%,49.9%{opacity:1}50%,100%{opacity:0}}
 .gauge{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;border:2px solid var(--line);padding:2px;margin:6px 0}
-.gauge i{height:9px;background:linear-gradient(var(--acc),var(--acc)) 0/var(--f,0%) 100% no-repeat,var(--soft)}
+.gauge i{height:9px;background:linear-gradient(var(--gc),var(--gc)) 0/var(--f,0%) 100% no-repeat,var(--soft)}
 .pickh{display:flex;gap:10px;margin-top:8px}.pickh button{flex:1;display:grid;justify-items:center;gap:4px;border:2px solid var(--line);background:#000;padding:8px}
 .pickh button[aria-pressed="true"]{border-color:var(--acc)}
 .album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -591,7 +592,9 @@ document.addEventListener("pointermove", chartMove); document.addEventListener("
 /* ---------- screens ---------- */
 let tab = "log", cur = today(), shown = 10, exQ = "", view = null;
 /* pixel sprites: one letter = one square */
-const PAL = {o: "currentColor", l: "#3DFFA2", s: "#C4F5DC", d: "#137A50", e: "#3C9C74", h: "#0B3324", w: "#FFFFFF", p: "#FF6F9F", g: "#8DA89C"};
+const PAL = {o: "currentColor", l: "#3DFFA2", s: "#FFD3B5", d: "#FF4FA0", b: "#3D8BFF", e: "#C97B5E", h: "#4A2A8C", y: "#FFE14D", w: "#FFFFFF", p: "#FF7FA8", g: "#A3A8BC"};
+const TC = {log: "#3DFFA2", cal: "#B99AFF", ex: "#FFD84A", body: "#FF7DB8", set: "#5CD3FF"};
+const PC = {하체: "#FF6FB0", 등: "#5CD3FF", 가슴: "#FF9A4D", 어깨: "#FFE14D", 팔: "#B99AFF", 복근: "#3DFFA2", 유산소: "#FF6B6B"}, pdot = p => `<i class="pd" style="--pc:${PC[p] || "#A3A8BC"}" aria-hidden="true"></i>`, pdots = l => [...new Set(l.items.map(i => (exById(i.ex) || {}).part).filter(Boolean))].map(pdot).join("");
 function px(rows, size, cls){ const W = rows[0].length, H = rows.length; let g = ""; rows.forEach((t, y) => { for (let x = 0; x < W;) { const c = t[x]; let n = 1; while (t[x + n] === c) n++; if (PAL[c]) g += `<rect x="${x}" y="${y}" width="${n}" height="1" fill="${PAL[c]}"/>`; x += n; } }); return `<svg class="px ${cls || ""}" viewBox="0 0 ${W} ${H}" width="${size}" height="${Math.round(size * H / W)}" aria-hidden="true">${g}</svg>`; }
 const SP = {
   log: [".oooooooo...", ".o......oo..", ".o.oooo..o..", ".o.......o..", ".o.ooooo.o..", ".o.......o..", ".o.ooooo.o..", ".o.......o..", ".o.ooo...o..", ".o.......o..", ".ooooooooo..", "............"],
@@ -602,7 +605,8 @@ const SP = {
 };
 const TABS = [["log", "기록"], ["cal", "캘린더"], ["ex", "종목"], ["body", "몸 변화"], ["set", "설정"]];
 function render(){
-  $("tabs").innerHTML = TABS.map(([k, n]) => `<button type="button" data-a="tab" data-k="${k}" ${tab === k ? 'aria-current="page"' : ""}><span>${px(SP[k], 24)}</span>${n}</button>`).join("");
+  document.documentElement.style.setProperty("--acc", TC[tab]);
+  $("tabs").innerHTML = TABS.map(([k, n]) => `<button type="button" data-a="tab" data-k="${k}" style="--tc:${TC[k]}" ${tab === k ? 'aria-current="page"' : ""}><span>${px(SP[k], 24)}</span>${n}</button>`).join("");
   $("main").innerHTML = (loadBroken ? `<div class="banner" role="alert"><span>저장된 기록을 읽지 못했어요. 원본은 건드리지 않고 그대로 두었어요. 설정에서 백업을 복원해 주세요.</span></div>` : "") + {log: vLog, cal: vCal, ex: vEx, body: vBody, set: vSet}[tab]();
 }
 const mates = (l, i) => i.ss ? l.items.filter(x => x.ss === i.ss) : [i];
@@ -610,14 +614,14 @@ const ssTag = (l, i) => { const o = mates(l, i).filter(x => x !== i); return o.l
 function itemRow(l, i, act){
   const e = exById(i.ex) || {name: "(삭제된 종목)"}, h = hist(i.ex, l.date, i.id).filter(x => x.date < l.date), prv = h.find(x => same(x.key, vkey(i, l, e)));
   const d = prv && i.sets.length ? deltaHtml(i.sets, prv.item.sets, i.m, prv.item.m, e) : "";
-  return `<button class="item" type="button" data-a="${act}" data-id="${i.id}" data-date="${l.date}"><b>${esc(e.name)}</b>${i.m ? `<span class="tag">${esc(i.m)}</span>` : ""}${ssTag(l, i)}
+  return `<button class="item" type="button" data-a="${act}" data-id="${i.id}" data-date="${l.date}"><b>${pdot(e.part)}${esc(e.name)}</b>${i.m ? `<span class="tag">${esc(i.m)}</span>` : ""}${ssTag(l, i)}
     <div class="s num">${i.sets.length ? esc(fmtSets(i.sets)) : `<span class="m">눌러서 세트를 입력하세요</span>`}</div>
     ${d ? `<div class="m num">${fmtD(prv.date)} 대비 ${d}</div>` : ""}${i.note ? `<div class="m">${esc(i.note)}</div>` : ""}</button>`;
 }
 const kgT = v => Math.round(v).toLocaleString("ko-KR") + "kg";
 function volCard(l){ const d = dayVol(l); if (!d.sum && !d.min && !d.sets) return "";
   const key = strip(l.title || autoTitle(l)), p = db.logs.filter(x => x.date < l.date && x.items.some(i => i.sets.length) && strip(x.title || autoTitle(x)) === key).sort((a, b) => a.date < b.date ? 1 : -1)[0], pv = p && dayVol(p).sum;
-  return `<div class="prev num"><div class="between"><span>하루 볼륨</span><b style="font-family:var(--f-display);font-weight:400;font-size:1.5rem">${d.sum ? kgT(d.sum) : "–"}</b></div>${d.part.length > 1 ? `<div>${d.part.map(([k, v]) => k + " " + kgT(v)).join(" · ")}</div>` : ""}<div class="hint" style="margin:0">${[d.sets ? "총 " + d.sets + "세트" : "", d.min ? "유산소 " + fmtMin(d.min) : ""].filter(Boolean).join(" · ")}${pv ? `<br>지난 ${esc(p.title || autoTitle(p))} ${fmtD(p.date)}: ${kgT(pv)}` : ""}${d.left ? `<br>무게를 모르는 빈바 ${d.left}세트는 빠졌어요 (설정에서 무게를 정할 수 있어요)` : ""}</div></div>`; }
+  return `<div class="prev num"><div class="between"><span>하루 볼륨</span><b style="font-family:var(--f-display);font-weight:400;font-size:1.5rem">${d.sum ? kgT(d.sum) : "–"}</b></div>${d.part.length > 1 ? `<div>${d.part.map(([k, v]) => `<span style="white-space:nowrap;margin-right:10px">${pdot(k)}${k} ${kgT(v)}</span>`).join("")}</div>` : ""}<div class="hint" style="margin:0">${[d.sets ? "총 " + d.sets + "세트" : "", d.min ? "유산소 " + fmtMin(d.min) : ""].filter(Boolean).join(" · ")}${pv ? `<br>지난 ${esc(p.title || autoTitle(p))} ${fmtD(p.date)}: ${kgT(pv)}` : ""}${d.left ? `<br>무게를 모르는 빈바 ${d.left}세트는 빠졌어요 (설정에서 무게를 정할 수 있어요)` : ""}</div></div>`; }
 function vLog(){
   const l = logOf(cur), past = db.logs.filter(x => x.date !== cur && x.items.length).sort((a, b) => a.date < b.date ? 1 : -1);
   const gyms = [...new Set(db.logs.map(x => x.gym).filter(Boolean))].slice(0, 20);
@@ -635,7 +639,7 @@ function vLog(){
     ${l && l.items.length ? `<div class="row" style="margin-top:12px"><button class="btn sm" data-a="copyday">메모로 복사</button><button class="btn sm danger" data-a="delday">이 날 기록 삭제</button></div>` : ""}
   </section>
   <h2 style="margin:20px 2px 10px">지난 기록</h2>
-  ${past.length ? past.slice(0, shown).map(x => `<section class="card"><div class="between"><h3>${fmtD(x.date)} ${esc(x.title || autoTitle(x))}</h3><span class="hint num" style="margin:0">${dayVol(x).sum ? kgT(dayVol(x).sum) : ""}</span></div>${x.gym ? `<div class="hint" style="margin:0">${esc(x.gym)}</div>` : ""}${x.note ? `<div class="hint">${esc(x.note)}</div>` : ""}
+  ${past.length ? past.slice(0, shown).map(x => `<section class="card"><div class="between"><h3>${pdots(x)}${fmtD(x.date)} ${esc(x.title || autoTitle(x))}</h3><span class="hint num" style="margin:0">${dayVol(x).sum ? kgT(dayVol(x).sum) : ""}</span></div>${x.gym ? `<div class="hint" style="margin:0">${esc(x.gym)}</div>` : ""}${x.note ? `<div class="hint">${esc(x.note)}</div>` : ""}
     ${x.items.map(i => `<div style="padding:5px 0;overflow-wrap:anywhere"><b>${esc((exById(i.ex) || {}).name)}</b>${i.m ? `<span class="tag">${esc(i.m)}</span>` : ""}${ssTag(x, i)}<div class="hint num" style="margin:0">${esc(fmtSets(i.sets))}${i.sets.length && i.note ? " · " : ""}${esc(i.note)}</div></div>`).join("")}
     <div class="row" style="margin-top:8px"><button class="btn sm" data-a="open" data-date="${x.date}">열기·수정</button><button class="btn sm" data-a="routine" data-date="${x.date}">이 루틴 불러오기</button></div></section>`).join("") : `<section class="card"><p class="hint">아직 기록이 없어요. 쓰던 메모장 내용을 통째로 복사해서 위쪽 <b>메모 가져오기</b>에 붙여 넣으면 지난 기록부터 볼 수 있어요.</p></section>`}
   ${past.length > shown ? `<button class="btn full" data-a="more">더 보기 (${past.length - shown}일 남음)</button>` : ""}`;
@@ -673,23 +677,24 @@ function figure(sex, t, up, bells){
   if (t < .5) { const w = Math.round(mix(8, 3)); for (let x = -w; x < w; x++) put(C + x, 33 + dy + (Math.abs(x) > w - 3 ? -1 : 0), "e"); }
   put(C, 31 + dy, "e");
   if (!f) { const cw = Math.round(mix(5, 8)); [-1, 1].forEach(q => { for (let i = 1; i <= cw; i++) put(C + q * i - (q < 0 ? 0 : 1), 25 + dy + (i > cw - 2 ? -1 : 0), "e"); }); if (t >= .6) for (let y = 23; y <= 25; y++) { put(C - 1, y + dy, "e"); put(C, y + dy, "e"); }
-    if (t >= .7) { const n = t >= 1 ? 3 : t >= .85 ? 2 : 1; for (let i = 0; i < n; i++) [-1, 1].forEach(q => { for (let k = 1; k <= 3; k++) put(C + q * k - (q < 0 ? 0 : 1) + q, 28 + i * 2 + dy, "d"); }); } }
+    if (t >= .7) { const n = t >= 1 ? 3 : t >= .85 ? 2 : 1; for (let i = 0; i < n; i++) [-1, 1].forEach(q => { for (let k = 1; k <= 3; k++) put(C + q * k - (q < 0 ? 0 : 1) + q, 28 + i * 2 + dy, "e"); }); } }
   else if (t >= .8) { for (let y = 27; y <= 30; y++) { put(C - 3, y + dy, "e"); put(C + 2, y + dy, "e"); } }
   for (let y = 15; y <= 18; y++) bar(y + dy, mix(4.5, f ? 2 : 3.4), "s");
   /* head */
   const rx = mix(8.4, 6.4); for (let y = 3; y <= 16; y++) { const k = (y - 9.5) / 7, jaw = y > 10 ? mix(1.6, 0) : 0; bar(y + dy, Math.max(2, rx * Math.sqrt(Math.max(0, 1 - k * k)) + jaw), "s"); }
   if (f) { for (let y = 1; y <= 6; y++) bar(y + dy, rx * Math.sqrt(1 - ((y - 7) / 7) ** 2) + .6, "h"); [-1, 1].forEach(q => { for (let y = 6; y <= 15; y++) for (let k = 0; k < 2; k++) put(C + q * (Math.round(rx) + k) - (q > 0 ? 1 : 0), y + dy, "h"); }); for (let y = 0; y <= 2; y++) bar(y + dy, 3, "h"); }
   else for (let y = 2; y <= 5; y++) bar(y + dy, rx * Math.sqrt(1 - ((y - 8) / 7) ** 2) + .5, "h");
-  for (let x = -Math.round(rx); x < Math.round(rx); x++) if (G[6 + dy][C + x] !== ".") put(C + x, 6 + dy, "p");
+  for (let x = -Math.round(rx); x < Math.round(rx); x++) if (G[6 + dy][C + x] !== ".") put(C + x, 6 + dy, "y");
   [-4, 2].forEach(x => { put(C + x, 9 + dy, "h"); put(C + x + 1, 9 + dy, "h"); put(C + x, 10 + dy, "h"); put(C + x + 1, 10 + dy, "w"); });
   [-6, 5].forEach(x => put(C + x, 12 + dy, "p")); const m = t >= .4 ? 2 : 1; for (let x = -m; x < m; x++) put(C + x, 13 + dy, "h"); if (t >= .4) { put(C - m - 1, 12 + dy, "h"); put(C + m, 12 + dy, "h"); }
   /* neon outline round everything */
   const out = G.map((row, y) => row.map((c, x) => c !== "." ? c : [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([a, b]) => { const z = (G[y + a] || [])[x + b]; return z && z !== "." && z !== "l"; }) ? "l" : "."));
   if (t >= 1) [[7, 8], [48, 5], [52, 16], [4, 44]].forEach(([x, y], i) => { if (up === !!(i % 2)) [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (out[y + b][x + a] === ".") out[y + b][x + a] = "w"; }); });
-  return out.map(x => x.join(""));
+  return out.map(x => f ? x.join("") : x.join("").replace(/d/g, "b"));
 }
 const heroSvg = (sex, t, size, bells) => `<div class="hero" style="width:${size}px">${px(figure(sex, t, false, bells), size, "f1")}${px(figure(sex, t, true, bells), size, "f2")}</div>`;
-const gauge = pts => `<div class="gauge" role="img" aria-label="${FULL}칸 중 ${Math.min(FULL, pts)}칸">${Array.from({length: FULL}, (_, i) => `<i style="--f:${Math.max(0, Math.min(1, pts - i)) * 100}%"></i>`).join("")}</div>`;
+const GC = ["#FF5FA8", "#FF6F8C", "#FF8570", "#FFA057", "#FFBE4A", "#FFDC4A", "#DDF055", "#A8F76C", "#6DFB88", "#3DFFA2"];
+const gauge = pts => `<div class="gauge" role="img" aria-label="${FULL}칸 중 ${Math.min(FULL, pts)}칸">${Array.from({length: FULL}, (_, i) => `<i style="--gc:${GC[i]};--f:${Math.max(0, Math.min(1, pts - i)) * 100}%"></i>`).join("")}</div>`;
 const pickHero = () => `<div class="pickh">${[["f", "여자"], ["m", "남자"]].map(([k, n]) => `<button type="button" data-a="sex" data-k="${k}" aria-pressed="${db.hero === k}">${px(figure(k, 0, true), 72)}<b>${n}</b></button>`).join("")}</div>`;
 function fitLine(F){ const left = Math.ceil(FULL - F.pts), d = +today().slice(8); return F.t >= 1 ? "이번 달 몸 완성! 다음 달 1일에 다시 말랑해져요" : !F.days ? d <= 3 ? "새 달이라 다시 말랑해졌어요" : "첫 운동을 기다리고 있어요" : `${left}번 더 하면 몸짱 완성`; }
 function stage(){
@@ -728,7 +733,7 @@ function vCal(){
   <section class="card"><h2>${m}월 요약</h2><div class="tiles num" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div>운동한 날<b>${S.days}일</b><small>지난달 ${P.days}일</small></div><div>총 볼륨<b>${tonT(S.v)}</b><small>지난달 ${tonT(P.v)}</small></div>${bt("kg", "몸무게")}${bt("smm", "근육량")}</div>${db.body.length ? "" : `<p class="hint">몸무게와 근육량은 ‘몸 변화’에서 직접 넣거나 삼성헬스·인바디 파일을 가져오면 날짜에 표시돼요.</p>`}</section>`;
 }
 function calDay(l, b){
-  return `<section class="card" id="calday"><h2>${fmtD(calD)}${l ? " " + esc(l.title || autoTitle(l)) : ""}</h2>${b ? `<p class="num" style="margin:6px 0">${BF.filter(([k]) => b[k] != null).map(([k, n, u]) => `${n} <b>${b[k]}${u}</b>`).join(" · ")}</p>` : ""}
+  return `<section class="card" id="calday"><h2>${l ? pdots(l) : ""}${fmtD(calD)}${l ? " " + esc(l.title || autoTitle(l)) : ""}</h2>${b ? `<p class="num" style="margin:6px 0">${BF.filter(([k]) => b[k] != null).map(([k, n, u]) => `${n} <b>${b[k]}${u}</b>`).join(" · ")}</p>` : ""}
     ${l ? volCard(l) + l.items.filter(i => i.sets.length).map(i => `<div style="padding:4px 0;overflow-wrap:anywhere"><b>${esc((exById(i.ex) || {}).name)}</b>${i.m ? `<span class="tag">${esc(i.m)}</span>` : ""}<div class="hint num" style="margin:0">${esc(fmtSets(i.sets))}</div></div>`).join("") : `<p class="hint">운동 기록이 없어요.</p>`}
     <div class="row" style="margin-top:10px"><button class="btn sm primary" data-a="open" data-date="${calD}">${l ? "기록 열기" : "운동 기록하기"}</button><button class="btn sm" data-a="bodyat" data-date="${calD}">${b ? "몸무게·근육량 고치기" : "몸무게·근육량 넣기"}</button></div></section>`;
 }
@@ -741,7 +746,7 @@ function exList(){
   const list = exQ.trim() ? db.ex.map(e => ({e, s: Math.max(...namesOf(e).map(n => score(exQ, n)))})).filter(x => x.s >= .4).sort((a, b) => b.s - a.s).map(x => x.e) : db.ex;
   const row = e => { const h = hist(e.id); return `<button class="item" data-a="exopen" data-id="${e.id}"><b>${esc(e.name)}</b><span class="tag">${KINDS[e.kind]}</span><div class="m num">${h.length ? fmtD(h[0].date) + " · " + esc(fmtSets(h[0].item.sets)) : "기록 없음"}</div></button>`; };
   if (exQ.trim()) return `<section class="card">${list.map(row).join("") || `<p class="hint">찾는 종목이 없어요.</p>`}</section>`;
-  return PARTS.map(p => { const g = list.filter(e => e.part === p).map(e => [lastDate(e.id), e]).sort((a, b) => a[0] < b[0] ? 1 : -1); return g.length ? `<section class="card"><h2>${p}</h2>${g.map(x => row(x[1])).join("")}</section>` : ""; }).join("");
+  return PARTS.map(p => { const g = list.filter(e => e.part === p).map(e => [lastDate(e.id), e]).sort((a, b) => a[0] < b[0] ? 1 : -1); return g.length ? `<section class="card"><h2>${pdot(p)}${p}</h2>${g.map(x => row(x[1])).join("")}</section>` : ""; }).join("");
 }
 const BF = [["kg", "체중", "kg"], ["smm", "골격근량", "kg"], ["bfm", "체지방량", "kg"], ["pbf", "체지방률", "%"]];
 function trainStats(a, b){   /* a < date <= b */
