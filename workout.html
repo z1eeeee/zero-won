@@ -628,7 +628,7 @@ document.addEventListener("pointermove", chartMove); document.addEventListener("
 /* ---------- screens ---------- */
 let tab = "log", cur = today(), shown = 10, exQ = "", view = null;
 /* pixel sprites: one letter = one square */
-const PAL = {o: "currentColor", l: "#14123F", k: "#14123F", s: "#FFD3B5", d: "#1D1D24", b: "#1D1D24", e: "#C97B5E", h: "#8A4A2B", y: "#FFE14D", w: "#FFFFFF", p: "#FF7FA8", g: "#A3A8BC", r: "#F0384F", n: "#4A4F9C"};
+const PAL = {o: "currentColor", l: "#14123F", k: "#14123F", s: "#FFD3B5", d: "#1D1D24", b: "#1D1D24", e: "#C97B5E", h: "#8A4A2B", y: "#FFE14D", w: "#FFFFFF", p: "#FF7FA8", g: "#A3A8BC", r: "#F0384F", n: "#4A4F9C", q: "#F2B594", j: "#6B3820", i: "#B0683F", u: "#383846"};
 const TC = {log: "#5CC8FF", cal: "#B99AFF", ex: "#FFD84A", body: "#FF7DB8", set: "#5BE49B"};
 const PC = {하체: "#FF6FB0", 등: "#5CD3FF", 가슴: "#FF9A4D", 어깨: "#FFE14D", 팔: "#B99AFF", 복근: "#3DFFA2", 유산소: "#FF6B6B"}, pdot = p => `<i class="pd" style="--pc:${PC[p] || "#A3A8BC"}" aria-hidden="true"></i>`, pdots = l => [...new Set(l.items.map(i => (exById(i.ex) || {}).part).filter(Boolean))].map(pdot).join("");
 function px(rows, size, cls){ const W = rows[0].length, H = rows.length; let g = ""; rows.forEach((t, y) => { for (let x = 0; x < W;) { const c = t[x]; let n = 1; while (t[x + n] === c) n++; if (PAL[c]) g += `<rect x="${x}" y="${y}" width="${n}" height="1" fill="${PAL[c]}"/>`; x += n; } }); return `<svg class="px ${cls || ""}" viewBox="0 0 ${W} ${H}" width="${size}" height="${Math.round(size * H / W)}" aria-hidden="true">${g}</svg>`; }
@@ -696,15 +696,20 @@ function monthFit(m){
 }
 const SHAPES = [[1, "이달의 몸짱"], [.8, "탄탄이"], [.6, "탄탄이 지망생"], [.4, "포동이"], [.15, "몸 풀린 뚱땽이"], [0, "말랑 뚱땽이"]], shapeName = t => SHAPES.find(x => t >= x[0] - 1e-9)[1];
 /* figure drawn row by row between two outlines, soft (t=0) and fit (t=1) */
+/* halve the dot size: every dot becomes four, and stair-step corners are rounded off (Scale2x) */
+function finer(G){ const H = G.length, W = G[0].length, at = (x, y) => G[Math.max(0, Math.min(H - 1, y))][Math.max(0, Math.min(W - 1, x))], out = Array.from({length: H * 2}, () => Array(W * 2));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = G[y][x], a = at(x, y - 1), b = at(x + 1, y), l = at(x - 1, y), d = at(x, y + 1), o = out[y * 2], z = out[y * 2 + 1];
+    o[x * 2] = l === a && l !== d && a !== b ? a : c; o[x * 2 + 1] = a === b && a !== l && b !== d ? b : c; z[x * 2] = d === l && d !== b && l !== a ? l : c; z[x * 2 + 1] = b === d && b !== a && d !== l ? b : c; }
+  return out; }
 function figure(sex, t, up, bells){
   const W = 56, H = 58, G = Array.from({length: H}, () => Array(W).fill(".")), f = sex === "f", mix = (a, b) => a + (b - a) * t, C = 28;
   const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < W && y >= 0 && y < H) G[y][x] = c; }, bar = (y, hw, c, cx) => { hw = Math.round(hw); for (let x = -hw; x < hw; x++) put((cx || C) + x, y, c); };
   const curve = (pts, y) => { for (let i = 1; i < pts.length; i++) if (y <= pts[i][0]) { const [y0, a, b] = pts[i - 1], [y1, c, d] = pts[i], k = (y - y0) / (y1 - y0), e = k * k * (3 - 2 * k); return mix(a + (c - a) * e, b + (d - b) * e); } const z = pts[pts.length - 1]; return mix(z[1], z[2]); };
   /* rows: [y, soft half-width, fit half-width] */
-  const torso = f ? [[18, 7, 6], [21, 10, 9], [25, 12, 8], [29, 16, 6], [32, 16, 7.6], [37, 14, 11.6]] : [[18, 8, 10], [21, 11, 14], [25, 13, 13], [30, 17, 7], [34, 16, 6.4], [37, 13, 7]];
-  const leg = f ? [[37, 7, 6.2], [42, 6.4, 5.8], [48, 4.6, 3.8], [54, 3.6, 2.6]] : [[37, 6.5, 3.6], [43, 6, 4], [48, 4.6, 3], [54, 3.6, 2.4]], legX = mix(7, f ? 6 : 4);
+  const torso = f ? [[18, 7, 6], [21, 10, 9], [25, 12, 8], [29, 16, 6], [32, 16, 7.6], [37, 14, 10.4]] : [[18, 8, 10], [21, 11, 14], [25, 13, 13], [30, 17, 7], [34, 16, 6.4], [37, 13, 7]];
+  const leg = f ? [[37, 7.4, 5.4], [42, 7, 4.5], [48, 5.4, 3.1], [54, 4, 2]] : [[37, 6.5, 3.6], [43, 6, 4], [48, 4.6, 3], [54, 3.6, 2.4]], legX = mix(7, f ? 5 : 4);
   for (let y = 37; y <= 54; y++) [-1, 1].forEach(q => bar(y, curve(leg, y), f || y < 44 ? "d" : "s", C + q * Math.round(legX)));
-  [-1, 1].forEach(q => { for (let y = 55; y <= 56; y++) bar(y, 3, "w", C + q * Math.round(legX + .6)); });
+  [-1, 1].forEach(q => { for (let y = 55; y <= 56; y++) bar(y, f && t > .7 ? 2.5 : 3, "w", C + q * Math.round(legX + .6)); });
   const dy = up ? 0 : 1;   /* breathing */
   const aw = f ? mix(2.6, 2.1) : mix(2.8, 2.7), sh = curve(torso, 21), hand = Math.max(curve(torso, 33), sh) + mix(2.6, f ? 4 : 3);
   [-1, 1].forEach(q => { for (let y = 20; y <= 35; y++) { const k = (y - 20) / 15, cx = sh - .5 + (hand - sh + .5) * Math.min(1, k * 1.5), bulge = !f && y > 22 && y < 28 ? t * .9 : 0; bar(y + dy, aw + bulge, "s", C + q * Math.round(cx)); }
@@ -727,9 +732,13 @@ function figure(sex, t, up, bells){
   for (let x = -Math.round(rx); x < Math.round(rx); x++) if (G[6 + dy][C + x] !== ".") put(C + x, 6 + dy, "y");
   [-4, 2].forEach(x => { put(C + x, 9 + dy, "k"); put(C + x + 1, 9 + dy, "k"); put(C + x, 10 + dy, "k"); put(C + x + 1, 10 + dy, "w"); });
   [-6, 5].forEach(x => put(C + x, 12 + dy, "p")); const m = t >= .4 ? 2 : 1; for (let x = -m; x < m; x++) put(C + x, 13 + dy, "k"); if (t >= .4) { put(C - m - 1, 12 + dy, "k"); put(C + m, 12 + dy, "k"); }
-  /* neon outline round everything */
-  const out = G.map((row, y) => row.map((c, x) => c !== "." ? c : [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([a, b]) => { const z = (G[y + a] || [])[x + b]; return z && z !== "." && z !== "l"; }) ? "l" : "."));
-  if (t >= 1) [[7, 8], [48, 5], [52, 16], [4, 44]].forEach(([x, y], i) => { if (up === !!(i % 2)) [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (out[y + b][x + a] === ".") out[y + b][x + a] = "w"; }); });
+  /* finer dots, then light from the left: a shaded right side, a highlight on the hair, a sheen on the clothes */
+  const N = finer(G), M = N.map(x => x.slice()), skin = c => c === "s" || c === "e" || c === "p" || c === "k" || c === "w";
+  N.forEach((row, y) => row.forEach((c, x) => { const R = k => row[x + k] || ".", L = k => row[x - k] || ".", up1 = (N[y - 1] || [])[x] || ".";
+    if (c === "s" && [1, 2].some(k => !skin(R(k)))) M[y][x] = "q"; else if (c === "h") { if ([1, 2].some(k => R(k) !== "h" && R(k) !== "y")) M[y][x] = "j"; else if (up1 === "h" && ((N[y - 2] || [])[x] || ".") !== "h" && L(3) === "h" && R(5) === "h") M[y][x] = "i"; }
+    else if (c === "d" && f && L(2) === "d" && L(3) !== "d" && y > 78) M[y][x] = "u"; }));
+  const out = M.map((row, y) => row.map((c, x) => c !== "." ? c : [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([a, b]) => { const z = (M[y + a] || [])[x + b]; return z && z !== "."; }) ? "l" : "."));
+  if (t >= 1) [[14, 16], [96, 10], [104, 32], [8, 88]].forEach(([x, y], i) => { if (up === !!(i % 2)) [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]].forEach(([a, b]) => { if ((out[y + b] || [])[x + a] === ".") out[y + b][x + a] = "w"; }); });
   return out.map(x => f ? x.join("") : x.join("").replace(/d/g, "b"));
 }
 const heroSvg = (sex, t, size, bells) => `<div class="hero" style="width:${size}px">${px(figure(sex, t, false, bells), size, "f1")}${px(figure(sex, t, true, bells), size, "f2")}</div>`;
@@ -739,9 +748,10 @@ const heart = (f, size) => px(HT.map(t => [...t].map((c, x) => c === "r" || c ==
 const gauge = (pts, size) => `<div class="hearts" role="img" aria-label="하트 ${FULL}개 중 ${Math.min(FULL, pts)}개">${Array.from({length: FULL}, (_, i) => heart(Math.max(0, Math.min(1, pts - i)), size || 20)).join("")}</div>`;
 /* backdrops painted once on a small canvas and scaled up: inside the gym, with day or night only outside the windows; stars behind the whole app */
 const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-function paint(w, h, f){ const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); f((x, y, a, b, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), a, b); }, (cx, cy, rad, col, top) => { g.fillStyle = col; for (let y = -rad; y <= (top == null ? rad : top); y++) { const q = Math.round(Math.sqrt(rad * rad - y * y)); g.fillRect(cx - q, cy + y, q * 2, 1); } }); return c.toDataURL(); }
+function paint(w, h, f, fine){ const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); f((x, y, a, b, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), a, b); }, (cx, cy, rad, col, top) => { g.fillStyle = col; for (let y = -rad; y <= (top == null ? rad : top); y++) { const q = Math.round(Math.sqrt(rad * rad - y * y)); g.fillRect(cx - q, cy + y, q * 2, 1); } }); if (!fine) return c.toDataURL();
+  const I = new Uint32Array(g.getImageData(0, 0, w, h).data.buffer), F = finer(Array.from({length: h}, (_, y) => Array.from(I.subarray(y * w, y * w + w)))); c.width = w * 2; c.height = h * 2; const D = g.createImageData(w * 2, h * 2), T = new Uint32Array(D.data.buffer); F.forEach((row, y) => T.set(row, y * w * 2)); g.putImageData(D, 0, 0); return c.toDataURL(); }
 const scenes = {}, isDay = () => { const h = new Date().getHours(); return h >= 6 && h < 18; };
-function scene(day){ const k = day ? "d" : "n"; return scenes[k] || (scenes[k] = paint(122, 74, (R, O) => sceneGym(R, O, day))); }
+function scene(day){ const k = day ? "d" : "n"; return scenes[k] || (scenes[k] = paint(122, 74, (R, O) => sceneGym(R, O, day), true)); }
 function sceneGym(R, O, day){ const q = rnd(7), w = 122, h = 74, y0 = 6, y1 = 38;
   /* outside first, then the wall is painted round three windows */
   if (day) { R(0, 0, w, 40, "#4A9CE6"); const cloud = (x, y, z) => { O(x, y, z, "#D3EEFB", 0); O(x + z, y - 1, z + 2, "#FFFFFF", 0); O(x + z * 2 + 2, y, z, "#D3EEFB", 0); R(x - z, y + 1, z * 4 + 2, 1, "#A5D8F3"); }; cloud(12, 17, 4); cloud(56, 22, 3); cloud(92, 16, 5); for (let x = 0; x < w; x += 9) { const t = 29 + Math.floor(q() * 6); R(x, t, 8, 12, "#7FBDEB"); for (let y = t + 2; y < 38; y += 3) R(x + 2, y, 4, 1, "#A9D6F5"); } O(20, 40, 6, "#3F9147"); O(30, 41, 6, "#57A956"); O(72, 41, 6, "#3F9147"); O(104, 41, 7, "#57A956"); }
