@@ -722,7 +722,7 @@ const CH = {
   f: {n: "루미", b: "f", hair: ["#8A4A2B", "#5C2D1B", "#C07A48"], eye: ["#6B3A22", "#C98A55"]},
   f2: {n: "포포", b: "f", hair: ["#F3DFA8", "#C9A565", "#FFF6D8"], eye: ["#2E6F6A", "#7FD1C4"]},
   f3: {n: "네루", b: "f", hair: ["#2B2F45", "#171927", "#66709A"], eye: ["#6A3440", "#D08A8F"], hat: "cocoa"},
-  m: {n: "토비", b: "m", cut: "crew", hat: "navy", hair: ["#3A2A26", "#1F1514", "#7A5A4C"], eye: ["#3B2A20", "#9A7350"]},
+  m: {n: "토비", b: "m", cut: "dandy", phones: 1, hair: ["#3A2A26", "#1F1514", "#7A5A4C"], eye: ["#3B2A20", "#9A7350"]},
   m2: {n: "코루", b: "m", cut: "crew", hair: ["#2A2527", "#131012", "#5E5557"], eye: ["#33241E", "#8C6A52"]},
   m3: {n: "피코", b: "m", hair: ["#B5622F", "#7C3D1B", "#E59A5C"], eye: ["#2F5A34", "#86C27C"], hat: "black"},
   b: {n: "모구", b: "m", fur: ["#B97A45", "#8C5528", "#F3D9B1"]},
@@ -731,7 +731,7 @@ const CH = {
   r: {n: "라핀", b: "f", fur: ["#FBE3E6", "#DDB0BA", "#FFF7F8"]}
 };
 /* gym clothes: [top, colour, bottom, colour, extra] */
-const DYE = {black: ["#25252F", "#14141B", "#45455A"], white: ["#FAFAFC", "#CDD0DF", "#FFFFFF"], gray: ["#C6C8CF", "#9A9DAA", "#E2E4E9"], coal: ["#5C5B66", "#403F4A", "#7B7A87"], ivory: ["#EFE8DB", "#C9BEAB", "#FFFBF2"], navy: ["#34466E", "#212E4C", "#5C73A3"], cocoa: ["#7A5140", "#523428", "#A47660"]};
+const DYE = {black: ["#25252F", "#14141B", "#45455A"], white: ["#FAFAFC", "#CDD0DF", "#FFFFFF"], gray: ["#C6C8CF", "#9A9DAA", "#E2E4E9"], coal: ["#5C5B66", "#403F4A", "#7B7A87"], ivory: ["#EFE8DB", "#C9BEAB", "#FFFBF2"], cocoa: ["#7A5140", "#523428", "#A47660"]};
 const WEAR = {f: ["bra", "black", "wide", "gray", "stripe"], f2: ["crop", "black", "bike", "black"], f3: ["long", "black", "wide", "ivory"], m: ["tee", "white", "jog", "black", "cord"], m2: ["hood", "black", "short", "coal", "cord"], m3: ["tank", "black", "wide", "gray", "cord"], b: ["", "black", "short", "gray", "cord"], c: ["bra", "black", "bike", "black"], d: ["tank", "black", "short", "coal", "cord"], r: ["crop", "white", "bike", "black"]};
 const charOf = k => CH[k] ? k : "f";
 const figs = {};
@@ -788,7 +788,7 @@ function figure(key, t, up, bells){
   const palm = (x, y, q, k) => k === "fist" ? any(ell(x, y, HS + .8, HS, 2.6), ell(x - q * HS, y + 1.4, 2.4, 2.4)) : k === "hip" ? ell(x, y, HS + 1.2, HS - .2, 2.3) : any(ell(x, y, HS, HS + .6, 2.2), ell(x - q * HS, y - 1, 1.9, 2.8));
   const fingers = (x, y, q, k) => { if (pet) return; if (k === "open") [-1.4, 1.2].forEach(v => { for (let u = 0; u < 3; u++) dot(x + v, y + HS - .6 - u, LINE); }); else [-1.8, .4, 2.6].slice(0, k === "hip" ? 2 : 3).forEach(v => { for (let u = 0; u < 3; u++) dot(x - q * (HS - 2 - u), y + v, LINE); }); };
   [-1, 1].forEach(q => { const on = flex === 2 || flex === 1 && q > 0 || bells && q > 0 && flex < 2, S = [q * sh, 69.5 + dy], out = curve(T, 82);
-    if (on) { const e = girl ? 27 : mix(28.5, 32), E = [q * e, (girl ? 74 : 73) + dy], F = [q * (e + (girl ? 5 : 0)), (girl ? 57 : 55) + dy + (up ? -1 : 0)], M_ = [(E[0] * 2 + F[0]) / 3, (E[1] * 2 + F[1]) / 3], g = [cap(...S, ar[0], ...E, ar[1] + .2), cap(...E, ar[1], ...M_, ar[1] + (girl ? .5 : 1.2)), cap(...M_, ar[1] + (girl ? .5 : 1.2), ...F, ar[1] - .8)]; if (!girl) g.push(ell(q * (sh + 1.5), 68.5 + dy, 6, 6), ell(q * (e - 9.5), 68 + dy, 6.4, mix(3.6, 6.8) + (up && flex ? 1 : 0))); else if (flex) g.push(ell(q * (e - 9), 71 + dy, 5, 3.8 + (up ? .8 : 0))); arms.push({q, on, f: any(...g), F: [F[0], F[1] - HS + 1.5], k: "fist"}); }
+    if (on) { const e = girl ? 27 : mix(28.5, 32) + (c.phones ? 4 : 0), E = [q * e, (girl ? 74 : 73) + dy], F = [q * (e + (girl ? 5 : 0)), (girl ? 57 : 55) + dy + (up ? -1 : 0)], M_ = [(E[0] * 2 + F[0]) / 3, (E[1] * 2 + F[1]) / 3], g = [cap(...S, ar[0], ...E, ar[1] + .2), cap(...E, ar[1], ...M_, ar[1] + (girl ? .5 : 1.2)), cap(...M_, ar[1] + (girl ? .5 : 1.2), ...F, ar[1] - .8)]; if (!girl) g.push(ell(q * (sh + 1.5), 68.5 + dy, 6, 6), ell(q * (e - 9.5), 68 + dy, 6.4, mix(3.6, 6.8) + (up && flex ? 1 : 0))); else if (flex) g.push(ell(q * (e - 9), 71 + dy, 5, 3.8 + (up ? .8 : 0))); arms.push({q, on, f: any(...g), F: [F[0], F[1] - HS + 1.5], k: "fist"}); }
     else if (t >= .4) { const E = [q * (Math.max(out, curve(T, 70)) + (girl ? 5.5 : 5.5) + (topK === "hood" ? 1 : 0)), 80 + dy], F = [q * (curve(T, 90) + .5), 89 + dy]; arms.push({q, f: any(cap(...S, ar[0], ...E, ar[1] + .3), cap(...E, ar[1] + .3, ...F, ar[1])), F, k: "hip"}); }
     else { const F = [q * (out + 2.5), 86 + dy]; arms.push({q, f: cap(...S, ar[0], ...F, ar[1] + .3), F: [F[0] + q * .6, F[1] + 3], k: "open"}); } });
   const joined = arms.filter(a => a.on);
@@ -867,6 +867,10 @@ function figure(key, t, up, bells){
       [-1, 1].forEach(q => { for (let y = 8; y < rim - 1; y++) dot(q * (3 + Math.sqrt(y - 7) * 2.9), y + hy, C[2]); }); part(-4, 2, 4, 8, ell(0, 5.5 + hy, 3, 1.6), C, {sh: 0});
       if (back) { part(-12, 14, 12, 28, (x, y) => ell(0, 24 + hy, 9, 8)(x, y) && y < 24 + hy, hr, {sh: 1}); for (let x = -9; x < 9; x++) dot(x, 25 + hy, C[2]); for (let x = -2; x < 2; x++) for (let y = 24; y < 27; y++) dot(x, y + hy, "#E9EAF1"); }
       else { part(-34, 20, 34, 38, (x, y) => { const k = 1 - (x / 29) ** 2; return k > 0 && y > 25.5 + hy - k * 3 && y < 27 + hy + k * 6.5; }, C, {sh: 2, hl: 1}); for (let x = -22; x < 22; x++) dot(x, 26 + hy + (x / 22) ** 2 * 1.5, C[2]); for (let x = -3; x < 3; x++) { dot(x, 16 + hy, "#F3E9DD"); dot(x, 17 + hy, "#F3E9DD"); } } }
+    /* over-ear headphones: a band over the crown, cushions and cups on the ears */
+    if (c.phones) { const A = R + (c.hat ? 4.2 : 3.6), top_ = c.hat ? 31 : 32, W_ = ["#F4F5FA", "#B9BDD0", "#FFFFFF"], D_ = ["#3A3B4C", "#23232F", "#5A5B70"], cy = 37 + hy;
+      part(-44, -8, 44, 44, (x, y) => y < cy + 3 && ell(0, cy, A, top_, 2.2)(x, y) && !ell(0, cy, A - 3.4, top_ - 3.4, 2.2)(x, y), W_, {sh: 1, hl: 1});
+      [-1, 1].forEach(q => { part(-44, 30, 44, 60, ell(q * (R - .5), 45.5 + hy, 3.6, 8.6, 2.8), D_, {sh: 1}); part(-44, 30, 44, 60, (x, y) => Math.abs(x) < R + 7.4 && ell(q * (R + 3.6), 45.5 + hy, 4.6, 8, 2.8)(x, y), W_, {hl: 1}); for (let y = 42; y < 49; y++) dot(q * (R + 4) - .5, y + hy, "#5B9BFF"); }); }
   }
   if (t >= 1) [[-46, 22], [47, 14], [-50, 96], [50, 100]].forEach(([x, y], i) => { if (up === !!(i % 2)) for (let k = -3; k <= 3; k++) { raw(x + k, y, "#FFFFFF"); raw(x, y + k, "#FFFFFF"); } });
   return B;
