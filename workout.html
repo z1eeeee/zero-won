@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#BFE3FF">
-<link rel="manifest" href="workout.webmanifest?v=2">
-<link rel="icon" type="image/png" href="workout-192.png?v=2">
-<link rel="apple-touch-icon" href="workout-180.png?v=2">
+<meta name="theme-color" content="#050608">
+<link rel="manifest" href="workout.webmanifest?v=3">
+<link rel="icon" type="image/png" href="workout-192.png?v=3">
+<link rel="apple-touch-icon" href="workout-180.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="운동일지">
@@ -15,16 +15,11 @@
 /* Galmuri11 (SIL OFL 1.1, workout-galmuri-license.txt) is served from here so the app looks the same offline */
 @font-face{font-family:"Galmuri11";src:url("workout-galmuri11.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Galmuri11";src:url("workout-galmuri11-bold.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{
-  --bg:#BFE3FF; --dot:#A3D2F5; --surface:#FFFFFF; --surface-2:#FFF2C7; --ink:#221F3D; --muted:#57537A; --line:#221F3D; --soft:#CBC8DE;
-  --acc:#C22F1B; --bad:#C4302B; --ok:#0B7A55; --coin:#FFC928; --kg:#1F6FD6; --smm:#C2347F;
-  --v1:#FFF1C2; --v2:#FFDD85; --v3:#FFBE55; --v4:#FF9A3D;
-  --f-display:"Galmuri11","Apple SD Gothic Neo","Malgun Gothic",sans-serif; --f-body:var(--f-display);
-}
-@media (prefers-color-scheme: dark){:root{
-  --bg:#15142B; --dot:#25234A; --surface:#211F40; --surface-2:#33305E; --ink:#F6F3FF; --muted:#B7B3DC; --line:#8481BC; --soft:#4A4780;
-  --acc:#FF8A5C; --bad:#FF8E88; --ok:#4FD1A0; --coin:#FFC928; --kg:#6FB1FF; --smm:#FF86BF;
-  --v1:#43392F; --v2:#5F4722; --v3:#80551A; --v4:#A3600F; color-scheme:dark}}
+:root{   /* one look only: black screen, one neon green; pink and cyan appear only where a second meaning is needed */
+  --bg:#050608; --surface:#0B0E11; --surface-2:#0F1D18; --ink:#E6FFF3; --muted:#8DA89C; --line:#2B5746; --soft:#1C332A;
+  --acc:#3DFFA2; --bad:#FF6F9F; --ok:#3DFFA2; --kg:#62D4FF; --smm:#FF8AC4;
+  --v1:#0D2A1F; --v2:#0F4430; --v3:#0F5F42; --v4:#0D7A53;
+  --f-display:"Galmuri11","Apple SD Gothic Neo","Malgun Gothic",sans-serif; --f-body:var(--f-display); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-top:env(safe-area-inset-top,0px)}
@@ -122,31 +117,34 @@ details summary{cursor:pointer;font-family:var(--f-display);font-size:1.05rem;pa
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:700;width:max-content;max-width:90vw;text-align:center;z-index:9;border:2px solid var(--bg)}
 /* ===== pixel look: square corners, thick outline, hard shadow ===== */
 *,*::before,*::after{border-radius:0!important}
-body{background-image:radial-gradient(var(--dot) 1.5px,transparent 1.6px);background-size:12px 12px;-webkit-font-smoothing:none}
+body{-webkit-font-smoothing:none}
 h1,h2,h3,summary,b,.btn,.tiles b,.prev .big{font-weight:700!important}
-.card{border-width:3px;box-shadow:4px 4px 0 var(--line)}
-.btn,.ic{border-width:3px;box-shadow:3px 3px 0 var(--line)}
-.btn:active,.ic:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
-.btn.primary{background:var(--coin);color:#221F3D;border-color:var(--line)}
-.chip[aria-pressed="true"]{background:var(--coin);color:#221F3D;border-color:var(--line)}
+.card{box-shadow:none}
+.btn,.ic{border-color:var(--line);box-shadow:none}
+h1{color:var(--acc);text-shadow:0 0 10px rgba(61,255,162,.45)}
+.btn:active,.ic:active{transform:translateY(1px);box-shadow:none;border-color:var(--acc)}
+.btn.primary{background:var(--acc);color:#04140C;border-color:var(--acc);box-shadow:0 0 12px rgba(61,255,162,.3)}
+.chip[aria-pressed="true"]{background:var(--acc);color:#04140C;border-color:var(--acc)}
 .item,.map,.seg{border-bottom:2px dotted var(--soft)}.src,th,td,.sug button{border-bottom-color:var(--soft)}
-.prev,.watch{border:2px solid var(--line)}
-.tabs{border-top-width:3px}.tabs div{grid-template-columns:repeat(5,1fr)}
+.prev,.watch{border:1px solid var(--line)}
+.tabs{border-top-width:2px}.tabs div{grid-template-columns:repeat(5,1fr)}
 .tabs button span{height:24px;display:grid;place-items:center;filter:none;margin-bottom:2px}
-.tabs button[aria-current="page"]{background:var(--coin);color:#221F3D}
-.toast{border:3px solid var(--coin)}
+.tabs button[aria-current="page"]{color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}
+.toast{background:#04140C;color:var(--acc);border:2px solid var(--acc)}
 .px{display:block;shape-rendering:crispEdges}
-.stage{position:relative;display:flex;align-items:flex-end;gap:12px;height:104px;padding:0 12px 16px;margin-bottom:14px;border:3px solid var(--line);box-shadow:4px 4px 0 var(--line);overflow:hidden;color:#221F3D;
-  background:repeating-linear-gradient(90deg,#221F3D 0 2px,transparent 2px 24px) 0 100%/100% 12px no-repeat,linear-gradient(#C8713A,#C8713A) 0 100%/100% 13px no-repeat,linear-gradient(#221F3D,#221F3D) 0 calc(100% - 13px)/100% 3px no-repeat,#7CC5FF}
-.stage .cloud{position:absolute;right:14px;top:8px}
-.stage .hero{flex:none;position:relative;width:80px;height:80px}
-.stage .hero svg{position:absolute;inset:0}
-.stage p{margin:0 0 10px;background:#fff;border:3px solid #221F3D;padding:4px 10px;font-size:.88rem;line-height:1.45;position:relative;z-index:1}
-.stage p::before{content:"";position:absolute;left:-9px;bottom:10px;width:6px;height:6px;background:#fff;border:3px solid #221F3D;border-right:0}
-.f2{opacity:0}
-@media (prefers-reduced-motion:no-preference){.f1{animation:fr 1.4s steps(1) infinite}.f2{animation:fr 1.4s steps(1) -.7s infinite}}
+.stage{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;padding:8px 14px;margin-bottom:14px;border:2px solid var(--line);background:#000}
+.stage:focus-visible{outline:3px solid var(--acc)}
+.stage .hero{flex:none}.stage .txt{flex:1;min-width:0}
+.hero{position:relative}.hero .f2{position:absolute;inset:0;opacity:0}
+.f1,.f2{filter:drop-shadow(0 0 5px rgba(61,255,162,.35))}
+@media (prefers-reduced-motion:no-preference){.hero .f1{animation:fr 1.2s steps(1) infinite}.hero .f2{animation:fr 1.2s steps(1) -.6s infinite}}
 @keyframes fr{0%,49.9%{opacity:1}50%,100%{opacity:0}}
-@media (prefers-color-scheme: dark){.stage{background-color:#34408F}}
+.gauge{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;border:2px solid var(--line);padding:2px;margin:6px 0}
+.gauge i{height:9px;background:linear-gradient(var(--acc),var(--acc)) 0/var(--f,0%) 100% no-repeat,var(--soft)}
+.pickh{display:flex;gap:10px;margin-top:8px}.pickh button{flex:1;display:grid;justify-items:center;gap:4px;border:2px solid var(--line);background:#000;padding:8px}
+.pickh button[aria-pressed="true"]{border-color:var(--acc)}
+.album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.album div{display:grid;justify-items:center;background:#000;border:2px solid var(--soft);padding:6px 2px;font-size:.78rem;color:var(--muted);text-align:center}.album b{color:var(--ink)}
 /* calendar */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px}
 .cal .w{text-align:center;font-size:.8rem;color:var(--muted)}
@@ -593,12 +591,9 @@ document.addEventListener("pointermove", chartMove); document.addEventListener("
 /* ---------- screens ---------- */
 let tab = "log", cur = today(), shown = 10, exQ = "", view = null;
 /* pixel sprites: one letter = one square */
-const PAL = {k: "#221F3D", s: "#FFCC99", h: "#6B3E26", r: "#E5402B", b: "#2F5FD0", g: "#8A93B5", p: "#4A5578", w: "#FFFFFF", o: "currentColor"};
+const PAL = {o: "currentColor", l: "#3DFFA2", s: "#C4F5DC", d: "#137A50", e: "#3C9C74", h: "#0B3324", w: "#FFFFFF", p: "#FF6F9F", g: "#8DA89C"};
 function px(rows, size, cls){ const W = rows[0].length, H = rows.length; let g = ""; rows.forEach((t, y) => { for (let x = 0; x < W;) { const c = t[x]; let n = 1; while (t[x + n] === c) n++; if (PAL[c]) g += `<rect x="${x}" y="${y}" width="${n}" height="1" fill="${PAL[c]}"/>`; x += n; } }); return `<svg class="px ${cls || ""}" viewBox="0 0 ${W} ${H}" width="${size}" height="${Math.round(size * H / W)}" aria-hidden="true">${g}</svg>`; }
 const SP = {
-  down: ["................", "................", ".....hhhhhh.....", "....hhhhhhhh....", "....rrrrrrrr....", "....hsksskss....", "....ssssssss....", ".p...ssssss...p.", "pp.srrrrrrrrs.pp", "ppgsggggggggsgpp", "pp.srrrrrrrrs.pp", ".p...rrrrrr...p.", ".....bbbbbb.....", ".....bb..bb.....", ".....bb..bb.....", "....kkk..kkk...."],
-  up: [".p............p.", "pp.s........s.pp", "ppgsggggggggsgpp", "pp.shhhhhhhhs.pp", ".p.srrrrrrrrs.p.", "...shsksskshs...", "...sssssssss....", "...rrssssssrr...", "....rrrrrrrr....", "....rrrrrrrr....", ".....rrrrrr.....", ".....rrrrrr.....", ".....bbbbbb.....", ".....bb..bb.....", ".....bb..bb.....", "....kkk..kkk...."],
-  cloud: ["....wwww......", "..wwwwwwww.ww.", ".wwwwwwwwwwwww", "wwwwwwwwwwwwww"],
   log: [".oooooooo...", ".o......oo..", ".o.oooo..o..", ".o.......o..", ".o.ooooo.o..", ".o.......o..", ".o.ooooo.o..", ".o.......o..", ".o.ooo...o..", ".o.......o..", ".ooooooooo..", "............"],
   cal: ["..o.....o...", "ooooooooooo.", "ooooooooooo.", "o.........o.", "o.oo.oo...o.", "o.oo.oo...o.", "o.........o.", "o.oo.oo.o.o.", "o.oo.oo.o.o.", "o.........o.", "ooooooooooo.", "............"],
   ex: ["............", "............", "..oo....oo..", "..oo....oo..", "o.oo....oo.o", "oooooooooooo", "oooooooooooo", "o.oo....oo.o", "..oo....oo..", "..oo....oo..", "............", "............"],
@@ -622,7 +617,7 @@ function itemRow(l, i, act){
 const kgT = v => Math.round(v).toLocaleString("ko-KR") + "kg";
 function volCard(l){ const d = dayVol(l); if (!d.sum && !d.min && !d.sets) return "";
   const key = strip(l.title || autoTitle(l)), p = db.logs.filter(x => x.date < l.date && x.items.some(i => i.sets.length) && strip(x.title || autoTitle(x)) === key).sort((a, b) => a.date < b.date ? 1 : -1)[0], pv = p && dayVol(p).sum;
-  return `<div class="prev num"><div class="between"><span>하루 볼륨</span><b style="font-family:var(--f-display);font-weight:400;font-size:1.5rem">${kgT(d.sum)}</b></div>${d.part.length > 1 ? `<div>${d.part.map(([k, v]) => k + " " + kgT(v)).join(" · ")}</div>` : ""}<div class="hint" style="margin:0">${[d.sets ? "총 " + d.sets + "세트" : "", d.min ? "유산소 " + fmtMin(d.min) : ""].filter(Boolean).join(" · ")}${pv ? `<br>지난 ${esc(p.title || autoTitle(p))} ${fmtD(p.date)}: ${kgT(pv)}` : ""}${d.left ? `<br>무게를 모르는 빈바 ${d.left}세트는 빠졌어요 (설정에서 무게를 정할 수 있어요)` : ""}</div></div>`; }
+  return `<div class="prev num"><div class="between"><span>하루 볼륨</span><b style="font-family:var(--f-display);font-weight:400;font-size:1.5rem">${d.sum ? kgT(d.sum) : "–"}</b></div>${d.part.length > 1 ? `<div>${d.part.map(([k, v]) => k + " " + kgT(v)).join(" · ")}</div>` : ""}<div class="hint" style="margin:0">${[d.sets ? "총 " + d.sets + "세트" : "", d.min ? "유산소 " + fmtMin(d.min) : ""].filter(Boolean).join(" · ")}${pv ? `<br>지난 ${esc(p.title || autoTitle(p))} ${fmtD(p.date)}: ${kgT(pv)}` : ""}${d.left ? `<br>무게를 모르는 빈바 ${d.left}세트는 빠졌어요 (설정에서 무게를 정할 수 있어요)` : ""}</div></div>`; }
 function vLog(){
   const l = logOf(cur), past = db.logs.filter(x => x.date !== cur && x.items.length).sort((a, b) => a.date < b.date ? 1 : -1);
   const gyms = [...new Set(db.logs.map(x => x.gym).filter(Boolean))].slice(0, 20);
@@ -647,8 +642,70 @@ function vLog(){
 }
 const trained = l => l.items.some(i => i.sets.length);
 const tonT = v => v >= 1000 ? r1(v / 1000).toLocaleString("ko-KR") + "t" : Math.round(v) + "kg";
-function stage(){ const m = today().slice(0, 7), ls = db.logs.filter(l => l.date.startsWith(m) && trained(l)), v = ls.reduce((a, l) => a + dayVol(l).sum, 0), t = logOf(today()), tv = t && trained(t);
-  return `<div class="stage"><div class="hero">${px(SP.down, 80, "f1")}${px(SP.up, 80, "f2")}</div><div class="cloud">${px(SP.cloud, 56)}</div><p class="num">${tv ? `오늘 <b>${dayVol(t).sum ? tonT(dayVol(t).sum) : "운동 완료"}</b>!` : +m.slice(5) + "월도 한 세트씩!"}<br>이번 달 <b>${ls.length}일 · ${tonT(v)}</b></p></div>`; }
+/* ---------- monthly body game: soft on the 1st, fitter with every workout. Nothing is stored but the body type: it is all read from the log ---------- */
+const FULL = 10;   /* workouts in a month for the last shape */
+const mainPart = l => { const d = dayVol(l); return d.sum ? d.part.slice().sort((a, b) => b[1] - a[1])[0][0] : ""; };
+/* one workout = 1; half more when volume is at or above the usual (average of the last 5 days led by the same body part) */
+function monthFit(m){
+  const all = db.logs.filter(trained).sort((a, b) => a.date < b.date ? -1 : 1), past = {}; let days = 0, plus = 0;
+  for (const l of all) { if (l.date.slice(0, 7) > m) break; const k = mainPart(l), v = dayVol(l).sum, q = k ? past[k] || (past[k] = []) : [], inM = l.date.startsWith(m); if (inM) { days++; if (k && q.length >= 3 && v >= q.reduce((a, x) => a + x, 0) / q.length) plus++; } if (k) { q.push(v); if (q.length > 5) q.shift(); } }
+  const pts = days + plus / 2; return {days, plus, pts, t: Math.min(1, pts / FULL)};
+}
+const SHAPES = [[1, "이달의 몸짱"], [.8, "탄탄이"], [.6, "탄탄이 지망생"], [.4, "통통이"], [.15, "몸 풀린 뚱땽이"], [0, "말랑 뚱땽이"]], shapeName = t => SHAPES.find(x => t >= x[0] - 1e-9)[1];
+/* figure drawn row by row between two outlines, soft (t=0) and fit (t=1) */
+function figure(sex, t, up, bells){
+  const W = 56, H = 58, G = Array.from({length: H}, () => Array(W).fill(".")), f = sex === "f", mix = (a, b) => a + (b - a) * t, C = 28;
+  const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < W && y >= 0 && y < H) G[y][x] = c; }, bar = (y, hw, c, cx) => { hw = Math.round(hw); for (let x = -hw; x < hw; x++) put((cx || C) + x, y, c); };
+  const curve = (pts, y) => { for (let i = 1; i < pts.length; i++) if (y <= pts[i][0]) { const [y0, a, b] = pts[i - 1], [y1, c, d] = pts[i], k = (y - y0) / (y1 - y0), e = k * k * (3 - 2 * k); return mix(a + (c - a) * e, b + (d - b) * e); } const z = pts[pts.length - 1]; return mix(z[1], z[2]); };
+  /* rows: [y, soft half-width, fit half-width] */
+  const torso = f ? [[18, 7, 5], [21, 10, 7], [25, 12, 6.6], [29, 16, 4], [32, 16, 6], [37, 14, 10.6]] : [[18, 8, 10], [21, 11, 14], [25, 13, 13], [30, 17, 7], [34, 16, 6.4], [37, 13, 7]];
+  const leg = f ? [[37, 7, 5.6], [42, 6.4, 5], [48, 4.6, 2.6], [54, 3.6, 2]] : [[37, 6.5, 3.6], [43, 6, 4], [48, 4.6, 3], [54, 3.6, 2.4]], legX = mix(7, f ? 5 : 4);
+  for (let y = 37; y <= 54; y++) [-1, 1].forEach(q => bar(y, curve(leg, y), f || y < 44 ? "d" : "s", C + q * Math.round(legX)));
+  [-1, 1].forEach(q => { for (let y = 55; y <= 56; y++) bar(y, 3, "w", C + q * Math.round(legX + .6)); });
+  const dy = up ? 0 : 1;   /* breathing */
+  const aw = f ? mix(2.6, 1.4) : mix(2.8, 2.7), sh = curve(torso, 21), hand = Math.max(curve(torso, 33), sh) + mix(2.6, f ? 4 : 3);
+  [-1, 1].forEach(q => { for (let y = 20; y <= 35; y++) { const k = (y - 20) / 15, cx = sh - .5 + (hand - sh + .5) * Math.min(1, k * 1.5), bulge = !f && y > 22 && y < 28 ? t * .9 : 0; bar(y + dy, aw + bulge, "s", C + q * Math.round(cx)); }
+    if (bells) { const x = C + q * Math.round(hand); for (let i = -5; i < 5; i++) put(x + i, 36 + dy, "g"); [-5, -4, 3, 4].forEach(i => { for (let j = -2; j <= 2; j++) put(x + i, 36 + dy + j, "w"); }); } });
+  const edge = (y, hw) => { if (y < 36) { ["-1", "1"].forEach(q => { const x = q < 0 ? C - hw - 1 : C + hw; if (G[y + dy][x] === "s") put(x, y + dy, "e"); }); } };
+  for (let y = 18; y <= 38; y++) { const hw = Math.round(curve(torso, y)), top = f ? y >= 19 && y <= Math.round(mix(27, 25)) : false; bar(y + (y < 37 ? dy : 0), hw, y >= 35 ? "d" : top ? "d" : "s"); if (y > 21) edge(y, hw); }
+  if (f) [-4, 3].forEach(x => { put(C + x, 18 + dy, "d"); put(C + x, 17 + dy, "d"); });
+  /* belly: a soft fold that fades, then abs */
+  if (t < .5) { const w = Math.round(mix(8, 3)); for (let x = -w; x < w; x++) put(C + x, 33 + dy + (Math.abs(x) > w - 3 ? -1 : 0), "e"); }
+  put(C, 31 + dy, "e");
+  if (!f) { const cw = Math.round(mix(5, 8)); [-1, 1].forEach(q => { for (let i = 1; i <= cw; i++) put(C + q * i - (q < 0 ? 0 : 1), 25 + dy + (i > cw - 2 ? -1 : 0), "e"); }); if (t >= .6) for (let y = 23; y <= 25; y++) { put(C - 1, y + dy, "e"); put(C, y + dy, "e"); }
+    if (t >= .7) { const n = t >= 1 ? 3 : t >= .85 ? 2 : 1; for (let i = 0; i < n; i++) [-1, 1].forEach(q => { for (let k = 1; k <= 3; k++) put(C + q * k - (q < 0 ? 0 : 1) + q, 28 + i * 2 + dy, "d"); }); } }
+  else if (t >= .8) { for (let y = 27; y <= 30; y++) { put(C - 3, y + dy, "e"); put(C + 2, y + dy, "e"); } }
+  for (let y = 15; y <= 18; y++) bar(y + dy, mix(4.5, f ? 2 : 3.4), "s");
+  /* head */
+  const rx = mix(8.4, 6.4); for (let y = 3; y <= 16; y++) { const k = (y - 9.5) / 7, jaw = y > 10 ? mix(1.6, 0) : 0; bar(y + dy, Math.max(2, rx * Math.sqrt(Math.max(0, 1 - k * k)) + jaw), "s"); }
+  if (f) { for (let y = 1; y <= 6; y++) bar(y + dy, rx * Math.sqrt(1 - ((y - 7) / 7) ** 2) + .6, "h"); [-1, 1].forEach(q => { for (let y = 6; y <= 15; y++) for (let k = 0; k < 2; k++) put(C + q * (Math.round(rx) + k) - (q > 0 ? 1 : 0), y + dy, "h"); }); for (let y = 0; y <= 2; y++) bar(y + dy, 3, "h"); }
+  else for (let y = 2; y <= 5; y++) bar(y + dy, rx * Math.sqrt(1 - ((y - 8) / 7) ** 2) + .5, "h");
+  for (let x = -Math.round(rx); x < Math.round(rx); x++) if (G[6 + dy][C + x] !== ".") put(C + x, 6 + dy, "p");
+  [-4, 2].forEach(x => { put(C + x, 9 + dy, "h"); put(C + x + 1, 9 + dy, "h"); put(C + x, 10 + dy, "h"); put(C + x + 1, 10 + dy, "w"); });
+  [-6, 5].forEach(x => put(C + x, 12 + dy, "p")); const m = t >= .4 ? 2 : 1; for (let x = -m; x < m; x++) put(C + x, 13 + dy, "h"); if (t >= .4) { put(C - m - 1, 12 + dy, "h"); put(C + m, 12 + dy, "h"); }
+  /* neon outline round everything */
+  const out = G.map((row, y) => row.map((c, x) => c !== "." ? c : [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([a, b]) => { const z = (G[y + a] || [])[x + b]; return z && z !== "." && z !== "l"; }) ? "l" : "."));
+  if (t >= 1) [[7, 8], [48, 5], [52, 16], [4, 44]].forEach(([x, y], i) => { if (up === !!(i % 2)) [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (out[y + b][x + a] === ".") out[y + b][x + a] = "w"; }); });
+  return out.map(x => x.join(""));
+}
+const heroSvg = (sex, t, size, bells) => `<div class="hero" style="width:${size}px">${px(figure(sex, t, false, bells), size, "f1")}${px(figure(sex, t, true, bells), size, "f2")}</div>`;
+const gauge = pts => `<div class="gauge" role="img" aria-label="${FULL}칸 중 ${Math.min(FULL, pts)}칸">${Array.from({length: FULL}, (_, i) => `<i style="--f:${Math.max(0, Math.min(1, pts - i)) * 100}%"></i>`).join("")}</div>`;
+const pickHero = () => `<div class="pickh">${[["f", "여자"], ["m", "남자"]].map(([k, n]) => `<button type="button" data-a="sex" data-k="${k}" aria-pressed="${db.hero === k}">${px(figure(k, 0, true), 72)}<b>${n}</b></button>`).join("")}</div>`;
+function fitLine(F){ const left = Math.ceil(FULL - F.pts), d = +today().slice(8); return F.t >= 1 ? "이번 달 몸 완성! 다음 달 1일에 다시 말랑해져요" : !F.days ? d <= 3 ? "새 달이라 다시 말랑해졌어요" : "첫 운동을 기다리고 있어요" : `${left}번 더 하면 몸짱 완성`; }
+function stage(){
+  if (!db.hero) return `<section class="card"><h2>이번 달 몸 만들기</h2><p class="hint">매달 1일에 말랑해지고, 운동할 때마다 몸이 좋아져요. 캐릭터를 골라 주세요.</p>${pickHero()}</section>`;
+  const F = monthFit(today().slice(0, 7)), l = logOf(today()), did = !!l && trained(l);
+  return `<button type="button" class="stage" data-a="game">${heroSvg(db.hero, F.t, 88, did)}<span class="txt num"><b style="color:var(--acc)">${shapeName(F.t)}</b>${gauge(F.pts)}<span class="hint" style="margin:0">${+today().slice(5, 7)}월 운동 ${F.days}일<br>${fitLine(F)}</span></span></button>`;
+}
+function openGame(){
+  const now = today().slice(0, 7), F = monthFit(now), first = db.logs.filter(trained).reduce((m, l) => l.date < m ? l.date : m, now).slice(0, 7), past = []; for (let m = addM(now, -1); m >= first && past.length < gameN; m = addM(m, -1)) past.push(m);
+  const more = past.length && addM(past[past.length - 1], -1) >= first, l = logOf(today());
+  openDlg(head("이번 달 몸 만들기") + `<section class="card" style="background:#000"><div style="display:grid;justify-items:center">${heroSvg(db.hero, F.t, 220, !!l && trained(l))}<b style="color:var(--acc);font-size:1.2rem">${shapeName(F.t)}</b></div>${gauge(F.pts)}<p class="num" style="margin:0;text-align:center">운동 ${F.days}일${F.plus ? ` + 볼륨 보너스 ${F.plus}번` : ""} = ${F.pts}칸<br><span class="hint">${fitLine(F)}</span></p></section>
+    <section class="card"><h2>이렇게 바뀌어요</h2><div class="album">${[0, .4, .8, 1].map(t => `<div>${px(figure(db.hero, t, true), 60)}${t * FULL}칸</div>`).join("")}</div><p class="hint">운동한 날마다 1칸, 같은 부위를 한 지난 5번 평균만큼 볼륨을 채우면 반 칸을 더 줘요. 유산소나 플랭크만 한 날도 1칸이에요. 쉬었다고 다시 찌지는 않고, 매달 1일에 처음으로 돌아가요.</p></section>
+    ${past.length ? `<section class="card"><h2>지난달 앨범</h2><div class="album num">${past.map(m => { const p = monthFit(m); return `<div>${px(figure(db.hero, p.t, true), 60)}<b>${m.slice(2).replace("-", ".")}</b>${p.days}일</div>`; }).join("")}</div>${more ? `<button class="btn full" style="margin-top:10px" data-a="gamemore">더 보기</button>` : ""}</section>` : ""}
+    <section class="card"><h2>캐릭터</h2>${pickHero()}</section>`);
+}
+let gameN = 12;
 
 /* ---------- calendar: volume, weight and muscle by day ---------- */
 let calM = today().slice(0, 7), calD = null, bodyD = null;
@@ -1073,6 +1130,7 @@ const redraw = () => { ed.dirty = true; $("rows").innerHTML = ed.ss ? ssRows() :
 const A = {
   tab: d => { bodyD = null; tab = d.k; render(); scrollTo(0, 0); }, day: d => { cur = addDays(cur, +d.n); render(); }, more: () => { shown += 20; render(); },
   calm: d => { calM = addM(calM, +d.n); calD = null; render(); }, calnow: () => { calM = today().slice(0, 7); calD = null; render(); }, calday: d => { calD = calD === d.date ? null : d.date; render(); if (calD) { const f = document.querySelector(`.cd[data-date="${calD}"]`); if (f) f.focus({preventScroll: true}); $("calday").scrollIntoView({block: "nearest"}); } }, bodyat: d => { bodyD = d.date; tab = "body"; render(); scrollTo(0, 0); },
+  game: () => { gameN = 12; openGame(); }, gamemore: () => { const y = dlg.scrollTop; gameN += 24; openGame(); dlg.scrollTop = y; }, sex: d => { db.hero = d.k; save(); if (dlg.open) openGame(); else render(); },
   open: d => { tab = "log"; cur = d.date; render(); scrollTo(0, 0); }, add: () => openEditor(), edit: d => { const l = logOf(d.date), i = l.items.find(x => x.id === d.id), g = mates(l, i); if (g.length > 1 && lined(g)) openSS(g.map(x => ({ex: x.ex, m: x.m || "", id: x.id, note: x.note || ""})), g); else openEditor(i); }, close: () => { if (mayClose()) closeDlg(); },
   routine: d => { const src = logOf(d.date), l = ensureLog(), have = new Set(l.items.map(i => i.ex)); const g = {}; let n = 0; src.items.forEach(i => { if (!have.has(i.ex)) { l.items.push({id: uid(), ex: i.ex, m: i.m, note: "", sets: [], ...(i.ss ? {ss: g[i.ss] || (g[i.ss] = uid())} : {})}); n++; } }); if (!l.title) l.title = src.title; save(); render(); scrollTo(0, 0); toast(`${fmtD(cur)}에 종목 ${n}개를 불러왔어요`); },
   copyday: () => copy(memoOf(logOf(cur)), "메모 형식으로 복사했어요"), copyall: () => copy(db.logs.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(memoOf).join("\n\n"), "전체 기록을 복사했어요"),
