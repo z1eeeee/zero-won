@@ -155,11 +155,11 @@ h2{width:fit-content;background:var(--lab);color:#fff!important;padding:3px 10px
 @keyframes fr{0%,49.9%{opacity:1}50%,100%{opacity:0}}
 .hearts{display:flex;gap:3px}
 .bigst{position:relative;height:300px;display:flex;justify-content:center;align-items:flex-end;padding-bottom:26px;margin:-14px -16px 12px;overflow:hidden}.bigst .hearts{position:absolute;top:14px;left:50%;transform:translateX(-50%)}
-.pickh{display:flex;gap:16px;margin:10px 3px 4px}.pickh button,.album div{background:linear-gradient(#3E8FDB 0 0) top/100% calc(100% - 34px) no-repeat,linear-gradient(#3F9147 0 0) bottom/100% 34px no-repeat;color:#fff}
+.pickh{display:flex;gap:16px;margin:10px 3px 4px}.pickh button,.album div{background:linear-gradient(#8583CC 0 0) top/100% calc(100% - 34px) no-repeat,linear-gradient(#3B3D7C 0 0) bottom/100% 34px no-repeat;color:#fff}
 .pickh button{flex:1;display:grid;justify-items:center;gap:4px;padding:8px;--e:#070820}.pickh button[aria-pressed="true"]{--e:var(--num)}
 .album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 3px 6px}
 .album div{display:grid;justify-items:center;padding:6px 0 5px;font-size:.78rem;text-align:center;line-height:1.3;--e:#070820}.album div svg{margin-bottom:-2px}
-.album.y div{background:linear-gradient(#3E8FDB 0 0) top/100% calc(100% - 46px) no-repeat,linear-gradient(#2F7A3A 0 0) bottom/100% 46px no-repeat}
+.album.y div{background:linear-gradient(#8583CC 0 0) top/100% calc(100% - 46px) no-repeat,linear-gradient(#3B3D7C 0 0) bottom/100% 46px no-repeat}
 .meet{position:relative;height:236px;margin:-14px -16px 14px;overflow:hidden;display:flex;justify-content:space-evenly;align-items:flex-end;padding:0 4px 24px}
 .meet .who{position:relative;display:grid;justify-items:center;min-width:0}
 .meet .nm{position:relative;background:#fff;color:#14123F;font-size:.8rem;padding:2px 7px 4px;margin-bottom:9px;text-align:center;line-height:1.3;max-width:92px;overflow-wrap:anywhere;box-shadow:0 -2px 0 #070820,0 2px 0 #070820,-2px 0 0 #070820,2px 0 0 #070820}
@@ -611,7 +611,7 @@ document.addEventListener("pointermove", chartMove); document.addEventListener("
 /* ---------- screens ---------- */
 let tab = "log", cur = today(), shown = 10, exQ = "", view = null;
 /* pixel sprites: one letter = one square */
-const PAL = {o: "currentColor", l: "var(--ol,#14123F)", k: "#14123F", s: "#FFD3B5", d: "#1D1D24", b: "#1D1D24", e: "#C97B5E", h: "#8A4A2B", y: "#FFE14D", w: "#FFFFFF", p: "#FF7FA8", g: "#A3A8BC", r: "#F0384F", n: "#4A4F9C"};
+const PAL = {o: "currentColor", l: "#14123F", k: "#14123F", s: "#FFD3B5", d: "#1D1D24", b: "#1D1D24", e: "#C97B5E", h: "#8A4A2B", y: "#FFE14D", w: "#FFFFFF", p: "#FF7FA8", g: "#A3A8BC", r: "#F0384F", n: "#4A4F9C"};
 const TC = {log: "#5CC8FF", cal: "#B99AFF", ex: "#FFD84A", body: "#FF7DB8", set: "#5BE49B"};
 const PC = {하체: "#FF6FB0", 등: "#5CD3FF", 가슴: "#FF9A4D", 어깨: "#FFE14D", 팔: "#B99AFF", 복근: "#3DFFA2", 유산소: "#FF6B6B"}, pdot = p => `<i class="pd" style="--pc:${PC[p] || "#A3A8BC"}" aria-hidden="true"></i>`, pdots = l => [...new Set(l.items.map(i => (exById(i.ex) || {}).part).filter(Boolean))].map(pdot).join("");
 function px(rows, size, cls){ const W = rows[0].length, H = rows.length; let g = ""; rows.forEach((t, y) => { for (let x = 0; x < W;) { const c = t[x]; let n = 1; while (t[x + n] === c) n++; if (PAL[c]) g += `<rect x="${x}" y="${y}" width="${n}" height="1" fill="${PAL[c]}"/>`; x += n; } }); return `<svg class="px ${cls || ""}" viewBox="0 0 ${W} ${H}" width="${size}" height="${Math.round(size * H / W)}" aria-hidden="true">${g}</svg>`; }
@@ -712,31 +712,30 @@ function figure(sex, t, up, bells){
   if (t >= 1) [[7, 8], [48, 5], [52, 16], [4, 44]].forEach(([x, y], i) => { if (up === !!(i % 2)) [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (out[y + b][x + a] === ".") out[y + b][x + a] = "w"; }); });
   return out.map(x => f ? x.join("") : x.join("").replace(/d/g, "b"));
 }
-const heroSvg = (sex, t, size, bells) => `<div class="hero" style="width:${size}px${isDay() ? "" : ";--ol:#A9B4FF"}">${px(figure(sex, t, false, bells), size, "f1")}${px(figure(sex, t, true, bells), size, "f2")}</div>`;
+const heroSvg = (sex, t, size, bells) => `<div class="hero" style="width:${size}px">${px(figure(sex, t, false, bells), size, "f1")}${px(figure(sex, t, true, bells), size, "f2")}</div>`;
 const HT = ["..kk...kk..", ".krrk.krrk.", "krwrrkrrrrk", "krrrrrrrrrk", "krrrrrrrrrk", ".krrrrrrrk.", "..krrrrrk..", "...krrrk...", "....krk....", ".....k....."];
 /* one heart = one workout, half a heart = volume bonus */
 const heart = (f, size) => px(HT.map(t => [...t].map((c, x) => c === "r" || c === "w" ? f >= 1 || f > 0 && x < 5 || f > 0 && x === 5 ? c : "n" : c).join("")), size);
 const gauge = (pts, size) => `<div class="hearts" role="img" aria-label="하트 ${FULL}개 중 ${Math.min(FULL, pts)}개">${Array.from({length: FULL}, (_, i) => heart(Math.max(0, Math.min(1, pts - i)), size || 20)).join("")}</div>`;
-/* backdrops painted once on a small canvas and scaled up: a sunny field by day, the gym street at night, stars behind the whole app */
+/* backdrops painted once on a small canvas and scaled up: inside the gym, with day or night only outside the windows; stars behind the whole app */
 const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function paint(w, h, f){ const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); f((x, y, a, b, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), a, b); }, (cx, cy, rad, col, top) => { g.fillStyle = col; for (let y = -rad; y <= (top == null ? rad : top); y++) { const q = Math.round(Math.sqrt(rad * rad - y * y)); g.fillRect(cx - q, cy + y, q * 2, 1); } }); return c.toDataURL(); }
-const scenes = {}; let isDay = () => { const h = new Date().getHours(); return h >= 6 && h < 18; };
-function scene(day){ const k = day ? "d" : "n"; return scenes[k] || (scenes[k] = paint(122, 74, day ? sceneDay : sceneNight)); }
-function ground(R, q, w, h, y0){ R(0, y0, w, h - y0, "#5B3428"); for (let i = 0; i < 90; i++) R(q() * w, y0 + 6 + q() * (h - y0), 2 + q() * 3, 1, "#7A4D3D"); R(0, y0, w, 6, "#3F9147"); R(0, y0, w, 1, "#67BE63"); for (let x = 0; x < w; x += 2) R(x, y0 + 6, 2, Math.abs((x % 12) - 6) / 2 + 1, "#2F7438"); for (let i = 0; i < 50; i++) R(q() * w, y0 + 2 + q() * 4, 1, 1, "#57A956"); }
-function sceneDay(R, O){ const q = rnd(7), w = 122, h = 74; R(0, 0, w, h, "#3E8FDB");
-  const cloud = (x, y, z) => { O(x, y, z, "#B4E2F7", 0); O(x + z, y - 1, z + 2, "#B4E2F7", 1); O(x + z * 2 + 2, y, z, "#B4E2F7", 0); O(x, y - 1, z - 1, "#E6F5FD", -1); O(x + z, y - 2, z + 1, "#E6F5FD", 0); O(x + z * 2 + 2, y - 1, z - 1, "#E6F5FD", -1); R(x - z, y + 1, z * 4 + 2, 2, "#8FD0F0"); };
-  cloud(10, 12, 5); cloud(92, 11, 7); cloud(62, 22, 4); cloud(26, 34, 3);
-  const bush = (x, y, z) => { O(x, y, z, "#1F5B30"); O(x, y - 1, z - 1, "#2F7D3E"); O(x - 1, y - 3, z - 3, "#4C9E50"); R(x - 2, y - z + 2, 3, 1, "#79C870"); };
-  bush(66, 62, 6); bush(4, 61, 7); bush(100, 61, 8); bush(112, 63, 7); bush(88, 63, 6); ground(R, q, w, h, 64); }
-function sceneNight(R, O){ const q = rnd(11), w = 122, h = 74; R(0, 0, w, h, "#0A1038"); R(0, 30, w, 20, "#111A4C"); R(0, 46, w, 20, "#1A2560"); for (let i = 0; i < 46; i++) R(q() * w, q() * 40, 1, 1, q() > .7 ? "#FFFFFF" : "#6C78C8");
-  O(14, 13, 6, "#FFF3C4"); O(17, 11, 5, "#0A1038");
-  for (let x = 0; x < w; x += 10) { const t = 34 + Math.floor(q() * 16); R(x, t, 9, 40, "#0D1440"); for (let y = t + 3; y < 58; y += 4) for (let k = 1; k < 8; k += 3) if (q() > .72) R(x + k, y, 2, 2, "#E9A94B"); }
-  /* gym: sign, striped awning, lit windows with a rack of plates */
-  R(56, 40, 58, 26, "#3A2A4E"); R(56, 40, 58, 1, "#6A4E86"); R(55, 47, 60, 1, "#FFFFFF"); for (let x = 0; x < 60; x += 6) { R(55 + x, 43, 3, 4, "#F0384F"); R(58 + x, 43, 3, 4, "#FFF1DC"); R(55 + x, 48, 3, 1, "#A81F34"); R(58 + x, 48, 3, 1, "#D8C7AE"); }
-  [[59, 20], [93, 18]].forEach(([x, n]) => { R(x, 50, n, 14, "#FFC665"); R(x, 50, n, 3, "#FFE3A0"); R(x + 2, 58, n - 4, 1, "#6B7398"); for (let k = 3; k < n - 3; k += 5) { R(x + k, 56, 2, 5, "#2A2348"); } R(x - 1, 64, n + 2, 1, "#201638"); });
-  R(82, 50, 8, 16, "#8A5A34"); R(83, 51, 6, 9, "#FFD98A"); R(88, 59, 1, 2, "#FFF1DC");
-  [[48, 38]].forEach(([x, y]) => { O(x, y, 7, "#2A3170"); O(x, y, 4, "#6A5C78"); R(x, y, 1, 28, "#070820"); R(x - 2, y - 2, 5, 4, "#FFE9A8"); R(x - 3, y - 3, 7, 1, "#070820"); });
-  R(0, 65, w, 9, "#232A5E"); R(0, 65, w, 1, "#4A55A8"); for (let x = 0; x < w; x += 12) R(x, 66, 1, 8, "#1A2050"); for (let i = 0; i < 26; i++) R(56 + q() * 58, 67 + q() * 6, 3, 1, q() > .5 ? "#8A6A4A" : "#3B4690"); }
+const scenes = {}, isDay = () => { const h = new Date().getHours(); return h >= 6 && h < 18; };
+function scene(day){ const k = day ? "d" : "n"; return scenes[k] || (scenes[k] = paint(122, 74, (R, O) => sceneGym(R, O, day))); }
+function sceneGym(R, O, day){ const q = rnd(7), w = 122, h = 74, y0 = 6, y1 = 38;
+  /* outside first, then the wall is painted round three windows */
+  if (day) { R(0, 0, w, 40, "#4A9CE6"); const cloud = (x, y, z) => { O(x, y, z, "#D3EEFB", 0); O(x + z, y - 1, z + 2, "#FFFFFF", 0); O(x + z * 2 + 2, y, z, "#D3EEFB", 0); R(x - z, y + 1, z * 4 + 2, 1, "#A5D8F3"); }; cloud(12, 17, 4); cloud(56, 22, 3); cloud(92, 16, 5); for (let x = 0; x < w; x += 9) { const t = 29 + Math.floor(q() * 6); R(x, t, 8, 12, "#7FBDEB"); for (let y = t + 2; y < 38; y += 3) R(x + 2, y, 4, 1, "#A9D6F5"); } O(20, 40, 6, "#3F9147"); O(30, 41, 6, "#57A956"); O(72, 41, 6, "#3F9147"); O(104, 41, 7, "#57A956"); }
+  else { R(0, 0, w, 40, "#0A1038"); R(0, 24, w, 16, "#141D55"); for (let i = 0; i < 40; i++) R(q() * w, 6 + q() * 20, 1, 1, q() > .6 ? "#FFFFFF" : "#6C78C8"); O(14, 14, 5, "#FFF3C4"); O(17, 12, 4, "#0A1038"); for (let x = 0; x < w; x += 9) { const t = 22 + Math.floor(q() * 11); R(x, t, 8, 20, "#080C2C"); for (let y = t + 2; y < 38; y += 3) for (let k = 1; k < 7; k += 3) if (q() > .55) R(x + k, y, 2, 1, "#FFC65A"); } }
+  const wall = "#8583CC", dark = "#1E1F45"; R(0, 0, w, y0, wall); R(0, y1, w, 28, wall); [0, 39, 79, 118].forEach(x => R(x, 0, 4, y1 + 1, wall));
+  [[4, 35], [43, 36], [83, 35]].forEach(([x, n]) => { R(x, y0, n, 1, dark); R(x, y0, 1, y1 - y0, dark); R(x + n - 1, y0, 1, y1 - y0, dark); R(x + (n >> 1), y0, 1, y1 - y0, dark); R(x, y0 + 13, n, 1, dark); R(x - 1, y1, n + 2, 2, "#EDEBFF"); R(x - 1, y1 + 2, n + 2, 1, "#6A68B4"); });
+  R(0, 52, w, 12, "#6F6DBA"); R(0, 52, w, 1, "#A5A3E2");
+  /* dumbbell rack */
+  const P = ["#F0384F", "#FFC928", "#3D9BFF", "#5BE49B"]; [50, 57].forEach((y, k) => { for (let i = 0; i < 5; i++) { const x = 53 + i * 6, c = P[(i + k) % 4]; R(x, y - 3, 2, 4, c); R(x + 3, y - 3, 2, 4, c); R(x + 2, y - 2, 1, 2, "#EDEBFF"); } R(51, y + 1, 33, 2, dark); }); R(51, 47, 2, 18, dark); R(82, 47, 2, 18, dark);
+  /* squat rack with a loaded bar */
+  R(92, 34, 2, 31, dark); R(110, 34, 2, 31, dark); R(92, 34, 20, 2, dark); R(90, 64, 6, 1, dark); R(108, 64, 6, 1, dark); R(86, 47, 32, 1, "#EDEBFF"); [[88, "#F0384F", 5], [90, "#FFC928", 3], [114, "#F0384F", 5], [112, "#FFC928", 3]].forEach(([x, c, z]) => R(x, 47 - z, 2, z * 2 + 1, c));
+  /* kettlebells and a gym ball on the left */
+  O(8, 58, 6, "#FF7DB8"); R(4, 54, 3, 2, "#FFC0DC"); O(24, 61, 3, dark); R(22, 56, 5, 1, dark); R(22, 56, 1, 3, dark); R(26, 56, 1, 3, dark); O(34, 61, 3, "#3D9BFF"); R(32, 56, 5, 1, "#3D9BFF"); R(32, 56, 1, 3, "#3D9BFF"); R(36, 56, 1, 3, "#3D9BFF");
+  R(0, 64, w, 10, "#3B3D7C"); R(0, 64, w, 1, dark); for (let x = 0; x < w; x += 15) R(x, 65, 1, 9, "#303268"); for (let i = 0; i < 60; i++) R(q() * w, 66 + q() * 8, 1, 1, ["#5C5FA8", "#2B2D60", "#7DD3F5"][Math.floor(q() * 2.15)]); }
 function sceneSky(R, O){ const q = rnd(5), w = 160, h = 160; R(0, 0, w, h, "#0B0C2A"); for (let i = 0; i < 60; i++) R(q() * w, q() * h, 1, 1, ["#3E43A0", "#6F74D8", "#FFFFFF"][Math.floor(q() * 2.3)]);
   [[30, 70], [120, 110], [84, 34]].forEach(([x, y]) => { R(x - 1, y, 3, 1, "#A99BFF"); R(x, y - 1, 1, 3, "#A99BFF"); }); }
 function sceneRidge(R){ const w = 160; for (let x = 0; x < w; x++) { const t = 5 + Math.sin(x / 25.46) * 3 + Math.sin(x / 8.49) * 2; R(x, 0, 1, Math.round(t + 5), "#1B1752"); R(x, 0, 1, Math.round(t), "#2E2280"); R(x, 0, 1, Math.max(1, Math.round(t - 4)), "#4A35B0"); } }
