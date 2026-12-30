@@ -484,8 +484,9 @@ const isAst = e => !!e && /어시스트/.test(e.name);
 function dayVol(l){ const part = {}; let sum = 0, sets = 0, min = 0, left = 0; l.items.forEach(i => { const e = exById(i.ex) || {}, v = isAst(e) ? 0 : vol(i.sets, i.m); if (e.kind === "cardio") { i.sets.forEach(s => min += tot(s, "min")); return; } i.sets.forEach(s => { sets += s.n || 1; if (s.l && !barKg(s, i.m)) left += s.n || 1; }); if (v) { part[e.part] = (part[e.part] || 0) + v; sum += v; } }); return {sum, sets, min, left, part: Object.entries(part).sort((a, b) => b[1] - a[1])}; }
 const top1 = sets => sets.filter(s => s.w != null && s.r != null).sort((a, b) => kgOf(b) - kgOf(a) || b.r - a.r)[0];
 /* Which past records are comparable: machine/brand tag first, then gym for untagged machines; free weights compare everywhere */
-function vkey(item, log, e){ if (item.m) return "m:" + mkey(item.m); return e && e.kind === "machine" ? "g:" + strip(log.gym || "") : "free"; }
-const vname = (item, log, e) => item.m || (e && e.kind === "machine" ? (log.gym || "머신 미지정") : "기본");
+function vkey(item, log, e){ if (item.m && e && e.kind === "free" && mkey(item.m) === "덤벨") return "free";   /* 와이드스쿼트(덤벨) = plain free weight */
+  if (item.m) return "m:" + mkey(item.m); return e && e.kind === "machine" ? "g:" + strip(log.gym || "") : "free"; }
+const vname = (item, log, e) => vkey(item, log, e) === "free" ? "기본" : item.m || (e && e.kind === "machine" ? (log.gym || "머신 미지정") : "기본");
 /* an old record with no gym written may be from any gym, so it still counts */
 const same = (a, b) => a === b || a.startsWith("g:") && b.startsWith("g:") && (a === "g:" || b === "g:");
 function hist(exId, before, skipItem){
@@ -784,7 +785,12 @@ function openImport(){ imp = {res: null}; openDlg(head("메모 가져오기") + 
 function htmlToText(t){ if (!/<(br|p|div|html|body)\b/i.test(t)) return t; const d = new DOMParser().parseFromString(t.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h\d|tr)>/gi, "\n"), "text/html"); d.querySelectorAll("script,style,head").forEach(x => x.remove()); return d.body.textContent; }
 /* names that differ only by one of these are often, but not always, the same exercise: ask */
 const WEAK = new Set(["덤벨", "케이블", "머신", "바벨", "트셉", "힙", "벤치", "플라이"]);
-function alike(a, b){ const s = sameness(a, b); if (s >= .8) return s; const ta = toks(a), tb = toks(b), oa = ta.filter(t => !tb.includes(t)), ob = tb.filter(t => !ta.includes(t)), d = oa.concat(ob); if (d.length && (!oa.length || !ob.length) && d.length <= 2 && d.every(t => WEAK.has(t)) && ta.some(t => tb.includes(t) && !WEAK.has(t))) return .75;
+/* different names treated as one exercise: merged by default on import, changeable there (machine tags still keep machines apart) */
+const SAME = ["케이블트셉푸쉬다운|케이블푸쉬다운|트셉푸쉬다운", "이너싸이|어덕션|힙어덕션", "아웃타이|어브덕션|힙어브덕션", "바벨스쿼트|백스쿼트|스쿼트", "인클라인벤치프레스|인클라인프레스", "스티프데드|덤벨스티프데드",
+  "트셉킥백|덤벨트셉킥백|덤벨킥백|킥백", "오버헤드트셉익스텐션|덤벨오버헤드트셉익스텐션|오버헤드익스텐션", "암풀다운|케이블암풀다운", "사레레|덤벨사레레", "힙브릿지|브릿지"].map(g => g.split("|").map(keyOf));
+const noMach = x => strip(x).replace(/머신$/, "");
+function alike(a, b){ const s = sameness(a, b); if (s >= .8) return s; if (SAME.some(g => g.includes(keyOf(a)) && g.includes(keyOf(b)))) return .95;
+  if (keyOf(noMach(a)) === keyOf(noMach(b)) && guessKind(noMach(a)).kind === "machine") return .95; const ta = toks(a), tb = toks(b), oa = ta.filter(t => !tb.includes(t)), ob = tb.filter(t => !ta.includes(t)), d = oa.concat(ob); if (d.length && (!oa.length || !ob.length) && d.length <= 2 && d.every(t => WEAK.has(t)) && ta.some(t => tb.includes(t) && !WEAK.has(t))) return .75;
   const sd = x => SEED.find(z => namesOf(z).some(n => keyOf(n) === keyOf(x))), sa = sd(a); return sa && sa === sd(b) ? .78 : 0; }
 /* a bare "40*20*1": kg or lb? 1) closest written-out weight of the same exercise, nearer dates first
    2) one machine brand uses one unit  3) one exercise does not flip units within a few months */
@@ -804,10 +810,12 @@ function parseImport(text){
   const top = f => [...f].sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0][0];
   const names = [...by.values()].sort((a, b) => b.n - a.n), parens = [...pm.values()].sort((a, b) => b.n - a.n);
   names.forEach(g => g.name = top(g.forms)); guessUnits(names); parens.forEach(p => p.t = p.k === "너틸러스" ? "너틸러스" : top(p.forms));
+  /* two names written on the same day are two exercises to the owner: never offer to merge them */
+  names.forEach(g => g.days = new Set(g.recs.map(x => x.d))); const apart = (a, b) => [...a.days].some(d => b.days.has(d));
   names.forEach((g, gi) => {
     const own = db.ex.find(e => namesOf(e).some(n => keyOf(n) === g.k)); if (own) { g.to = "e:" + own.id; return; }
     let best = {s: 0}; db.ex.forEach(e => namesOf(e).forEach(n => { const s = alike(n, g.name); if (s > best.s) best = {s, to: "e:" + e.id}; }));
-    names.slice(0, gi).forEach((x, j) => { if (x.to !== "new") return; const s = alike(x.name, g.name); if (s > best.s) best = {s, to: "g:" + j}; });
+    names.slice(0, gi).forEach((x, j) => { if (x.to !== "new" || apart(x, g) && sameness(x.name, g.name) < 1) return; const s = alike(x.name, g.name); if (s > best.s) best = {s, to: "g:" + j}; });
     g.to = best.s >= .8 ? best.to : "new"; g.like = best.s >= .7 ? best.to : null;
   });
   Object.assign(imp, {res, names, parens, skip: true, uq: {}, gym: ""}); drawImport();
@@ -825,7 +833,7 @@ function drawImport(){
     <label class="fld" style="margin-top:8px">이 기록들의 헬스장 (모르면 비워 두세요)<input class="in" id="igym" value="${esc(imp.gym)}" maxlength="30"></label>
     ${res.warn.length ? `<details style="margin-top:10px"><summary>확인할 줄 ${res.warn.length}개</summary>${res.warn.map(w => `<p class="hint">${esc(w)}</p>`).join("")}</details>` : ""}</section>
   ${uq.length ? `<section class="card"><h2>단위가 없는 무게</h2><p class="hint">같은 종목의 가까운 기록과 비교해 추정했어요. 머신에 적힌 단위와 다르면 바꿔 주세요.</p>${uq.map(i => { const u = names[i].recs.filter(x => x.s.uq), c = k => u.filter(x => x.s.ug === k), v = a => [...new Set(a.map(x => x.s.w))].slice(0, 6).join(", "); return `<div class="map"><b>${esc(names[i].name)}</b><div class="hint num" style="margin:2px 0">${["lb", "kg"].filter(k => c(k).length).map(k => `${k}로 추정: ${v(c(k))} (${c(k).length}줄)`).join("<br>")}</div><select class="in wide" data-uq="${i}" aria-label="${esc(names[i].name)} 단위"><option value="">추정대로</option><option value="kg" ${imp.uq[i] === "kg" ? "selected" : ""}>모두 kg</option><option value="lb" ${imp.uq[i] === "lb" ? "selected" : ""}>모두 lb</option></select></div>`; }).join("")}</section>` : ""}
-  ${ask.length ? `<section class="card"><h2>같은 운동인가요? (${ask.length})</h2><p class="hint">비슷한 이름끼리 모았어요. 같은 운동이면 합쳐 주세요.</p>${ask.map(row).join("")}</section>` : ""}
+  ${ask.length ? `<section class="card"><h2>같은 운동인가요? (${ask.length})</h2><p class="hint">비슷한 이름끼리 모았어요. 확실한 것은 이미 합쳐 두었으니 다르면 바꿔 주세요.</p>${ask.map(row).join("")}</section>` : ""}
   <section class="card"><details><summary>나머지 종목 ${rest.length}개</summary>${rest.map(row).join("")}</details></section>
   ${parens.length ? `<section class="card"><details><summary>괄호 안 내용 ${parens.length}개</summary><p class="hint">‘머신·기구’로 두면 같은 것끼리 비교해요.</p>${parens.map(pr).join("")}</details></section>` : ""}
   <div class="dfoot"><button class="btn primary" data-a="doimport">저장하기</button><button class="btn" data-a="import2">다시 고르기</button></div>`);
