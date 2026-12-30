@@ -1,9 +1,9 @@
 /* 가계부 offline cache. Scope is limited to ./gagyebu* so the 0원 챌린지 page is never touched. */
-const CACHE = "gagyebu-v1";
+const CACHE = "gagyebu-v2";
 const CORE = ["./gagyebu.html", "./gagyebu.webmanifest?v=2", "./gagyebu-192.png?v=2", "./gagyebu-512.png?v=2", "./gagyebu-180.png?v=2"];
 
 self.addEventListener("install", ev => {
-  ev.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  ev.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", ev => {
   ev.waitUntil(caches.keys()

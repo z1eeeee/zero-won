@@ -1,9 +1,9 @@
 /* 운동일지 offline cache. Scope is limited to ./workout* so the other apps on this site are never touched. */
-const CACHE = "workout-v5";
+const CACHE = "workout-v6";
 const CORE = ["./workout.html", "./workout.webmanifest?v=5", "./workout-192.png?v=5", "./workout-512.png?v=5", "./workout-180.png?v=5", "./workout-pressstart.woff2", "./workout-galmuri11.woff2", "./workout-galmuri11-bold.woff2"];
 
 self.addEventListener("install", ev => {
-  ev.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  ev.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", ev => {
   ev.waitUntil(caches.keys()

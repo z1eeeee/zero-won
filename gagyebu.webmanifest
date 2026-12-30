@@ -3,7 +3,7 @@
   "short_name": "가계부",
   "id": "gagyebu.html",
   "start_url": "gagyebu.html",
-  "scope": "./",
+  "scope": "gagyebu.html",
   "display": "standalone",
   "background_color": "#EEF1FF",
   "theme_color": "#EEF1FF",
