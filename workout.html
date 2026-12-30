@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B0C2A">
-<link rel="manifest" href="workout.webmanifest?v=4">
-<link rel="icon" type="image/png" href="workout-192.png?v=4">
-<link rel="apple-touch-icon" href="workout-180.png?v=4">
+<link rel="manifest" href="workout.webmanifest?v=5">
+<link rel="icon" type="image/png" href="workout-192.png?v=5">
+<link rel="apple-touch-icon" href="workout-180.png?v=5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="운동일지">
@@ -160,6 +160,11 @@ h2{width:fit-content;background:var(--lab);color:#fff!important;padding:3px 10px
 .album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 3px 6px}
 .album div{display:grid;justify-items:center;padding:6px 0 5px;font-size:.78rem;text-align:center;line-height:1.3;--e:#070820}.album div svg{margin-bottom:-2px}
 .album.y div{background:linear-gradient(#3E8FDB 0 0) top/100% calc(100% - 46px) no-repeat,linear-gradient(#2F7A3A 0 0) bottom/100% 46px no-repeat}
+.meet{position:relative;height:236px;margin:-14px -16px 14px;overflow:hidden;display:flex;justify-content:space-evenly;align-items:flex-end;padding:0 4px 24px}
+.meet .who{position:relative;display:grid;justify-items:center;min-width:0}
+.meet .nm{position:relative;background:#fff;color:#14123F;font-size:.8rem;padding:2px 7px 4px;margin-bottom:9px;text-align:center;line-height:1.3;max-width:92px;overflow-wrap:anywhere;box-shadow:0 -2px 0 #070820,0 2px 0 #070820,-2px 0 0 #070820,2px 0 0 #070820}
+.meet .nm em{font-style:normal;color:#C4213A;font-weight:700;white-space:nowrap}
+.meet .who:nth-child(odd) .f1{animation-delay:-.3s}.meet .who:nth-child(odd) .f2{animation-delay:-.9s}
 /* calendar */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px}
 .cal .w{text-align:center;font-size:.8rem;color:var(--muted)}
@@ -215,7 +220,7 @@ let db = blank(), loadBroken = false;
 function load(){ try { const s = localStorage.getItem(KEY); if (s) { const d = JSON.parse(s); if (!validDb(d)) throw 0; db = Object.assign(blank(), d); } } catch(e){ loadBroken = true; } }
 function save(){
   if (loadBroken) { toast("저장된 기록을 읽지 못해 덮어쓰지 않았어요. 설정에서 백업을 복원해 주세요", 6000); return false; }
-  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch(e){ toast("저장 실패: 휴대폰 저장공간을 확인해 주세요", 5000); return false; }
+  try { localStorage.setItem(KEY, JSON.stringify(db)); queueSync(); return true; } catch(e){ toast("저장 실패: 휴대폰 저장공간을 확인해 주세요", 5000); return false; }
 }
 load();
 const exById = id => db.ex.find(e => e.id === id);
@@ -639,7 +644,7 @@ function volCard(l){ const d = dayVol(l); if (!d.sum && !d.min && !d.sets) retur
 function vLog(){
   const l = logOf(cur), past = db.logs.filter(x => x.date !== cur && x.items.length).sort((a, b) => a.date < b.date ? 1 : -1);
   const gyms = [...new Set(db.logs.map(x => x.gym).filter(Boolean))].slice(0, 20);
-  return `<header class="top"><h1>운동일지</h1><button class="btn sm" type="button" data-a="import">메모 가져오기</button></header>${stage()}${bkBanner()}
+  return `<header class="top"><h1>운동일지</h1><button class="btn sm" type="button" data-a="import">메모 가져오기</button></header>${stage()}${db.hero ? meetCard() : ""}${bkBanner()}
   <section class="card" aria-label="하루 기록">
     <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="ic" data-a="day" data-n="-1" aria-label="전날">‹</button>
       <label class="fld" style="text-align:center"><span style="font-family:var(--f-display);font-size:1.2rem;color:var(--ink)">${cur === today() ? "오늘 " : ""}${fmtD(cur)}</span><input class="in" type="date" data-c="date" value="${cur}" aria-label="날짜 선택"></label>
@@ -753,6 +758,77 @@ function openGame(){
 }
 let gameN = 12;
 
+/* ---------- friends: the secret link is the key, same Firebase project and same document shapes as 0원 챌린지 ----------
+   rooms/{id}: participants (nickname, body type as colour). rooms/{id}/records/{pid}_{YYYY-MM}: one entry per workout of the month, numbered 01, 02… (not the real dates), "f" when it earned the bonus.
+   Nothing else ever leaves the phone. */
+const FB = "https://firestore.googleapis.com/v1/projects/becoming-rich-f7b0a/databases/(default)/documents/", FBK = "AIzaSyCbdb4-ZOvEvUeqEE5QW_V3YH6oNhkqwK8";
+const ROOM_RE = /^[A-Za-z0-9]{20,40}$/, ROOM_T = "운동일지 친구방", MAXP = 4;
+const enc = v => typeof v === "string" ? {stringValue: v} : typeof v === "boolean" ? {booleanValue: v} : Array.isArray(v) ? {arrayValue: {values: v.map(enc)}} : {mapValue: {fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)]))}};
+const dec = v => !v ? null : "stringValue" in v ? v.stringValue : "booleanValue" in v ? v.booleanValue : "integerValue" in v ? +v.integerValue : v.arrayValue ? (v.arrayValue.values || []).map(dec) : v.mapValue ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, dec(x)])) : null;
+async function fb(path, body, pre){
+  const q = new URLSearchParams({key: FBK}); if (pre) q.set(pre === "new" ? "currentDocument.exists" : "currentDocument.updateTime", pre === "new" ? "false" : pre);
+  const res = await fetch(FB + path + "?" + q, body ? {method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify({fields: enc(body).mapValue.fields})} : {cache: "no-store"});
+  if (res.status === 404 && !body) return null; const j = await res.json().catch(() => ({})); if (!res.ok) throw Object.assign(new Error("fb"), {code: j.error && j.error.status || res.status});
+  return {data: dec({mapValue: {fields: j.fields || {}}}), at: j.updateTime};
+}
+const fbErr = e => toast(e.code === "PERMISSION_DENIED" ? "저장이 거부됐어요. Firebase 보안 규칙을 확인해 주세요" : e.code === "RESOURCE_EXHAUSTED" ? "오늘 무료 사용량을 다 썼어요. 내일 다시 돼요" : navigator.onLine === false ? "인터넷 연결을 확인해 주세요" : "연결하지 못했어요. 잠시 뒤 다시 해 주세요", 4000);
+const roomDoc = ps => ({title: ROOM_T, rules: "", participants: ps, battle: {on: false, period: "week", basis: "count", stake: ""}});
+const people = d => (d && Array.isArray(d.participants) ? d.participants : []).filter(x => x && typeof x.id === "string" && /^[A-Za-z0-9]{1,24}$/.test(x.id)).slice(0, MAXP);
+const meP = () => ({id: db.room.pid, name: db.room.name, color: db.hero === "m" ? "blue" : "pink", goal: {type: "daily"}});
+const rndId = n => { const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"; return Array.from(crypto.getRandomValues(new Uint8Array(n)), b => abc[b % abc.length]).join(""); };
+const roomLink = id => location.origin + location.pathname + "#" + id;
+let mates_ = null, meetOn = false, syncing = false, again = false, joinId = null, pt = 0;   /* mates_: last known friends */
+/* change the member list without losing somebody who joins at the same moment */
+async function editRoom(id, fn){ for (let k = 0; ; k++) { const cur = await fb("rooms/" + id); if (!cur || cur.data.title !== ROOM_T) throw Object.assign(new Error("gone"), {code: "GONE"}); const ps = fn(people(cur.data)); if (!ps) return cur; try { return await fb("rooms/" + id, roomDoc(ps), cur.at); } catch(e){ if (k > 3 || !["FAILED_PRECONDITION", "ABORTED"].includes(e.code)) throw e; } } }
+const recDays = F => Object.fromEntries(Array.from({length: Math.min(31, F.days)}, (_, i) => [p2(i + 1), i < F.plus ? "f" : "s"]));
+async function syncRoom(){   /* push my month when it changed, then read everybody */
+  if (!db.room) return; if (syncing) { again = true; return; } syncing = true; const R = db.room;
+  try {
+    const ym = today().slice(0, 7), F = monthFit(ym), my = JSON.stringify(recDays(F)), me = meP();
+    const room = await editRoom(R.id, ps => { if (db.room !== R) return null; const o = ps.find(x => x.id === me.id); return !o ? (ps.length < MAXP ? [...ps, me] : null) : o.name !== me.name || o.color !== me.color ? ps.map(x => x === o ? me : x) : null; });
+    const list = await Promise.all(people(room.data).map(async q => { const own = q.id === me.id, d = await fb(`rooms/${R.id}/records/${q.id}_${ym}`); const days = d && d.data.days && typeof d.data.days === "object" ? d.data.days : {}; if (own && (!d || JSON.stringify(Object.fromEntries(Object.entries(days).sort((a, b) => a[0] < b[0] ? -1 : 1))) !== my)) await fb(`rooms/${R.id}/records/${me.id}_${ym}`, {pid: me.id, ym, days: recDays(F)});
+      const v = own ? Object.values(recDays(F)) : Object.values(days).slice(0, 31), plus = v.filter(x => x === "f").length; return {id: q.id, own, name: String(q.name || "친구").slice(0, 8), sex: q.color === "blue" ? "m" : "f", days: v.length, pts: v.length + plus / 2}; }));
+    if (db.room === R) { mates_ = {ym, list: list.sort((a, b) => b.own - a.own), at: Date.now()}; if (meetOn && !document.querySelector("#dbody details[open]")) { const y = dlg.scrollTop; openMeet(); dlg.scrollTop = y; } else if (!dlg.open && tab === "log" && !(document.activeElement && document.activeElement.dataset.c)) render(); }
+  } catch(e){ if (e.code === "GONE") { if (meetOn) toast("이 방을 찾을 수 없어요", 4000); } else if (meetOn) fbErr(e); }
+  finally { syncing = false; if (again) { again = false; syncRoom(); } }
+}
+const queueSync = () => { if (!db.room) return; clearTimeout(pt); pt = setTimeout(syncRoom, 1500); };
+setInterval(() => { if (meetOn && document.visibilityState === "visible") syncRoom(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && db.room) queueSync(); }); window.addEventListener("online", queueSync);
+
+const meetScene = list => { const rows = []; for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3)); return rows.map(g => `<div class="meet"><img class="scene" src="${scene(isDay())}" alt="">${g.map(q => `<div class="who"><span class="nm">${esc(q.name)}${q.own ? " (나)" : ""}<br><em>♥ ${q.pts}</em></span>${heroSvg(q.sex, Math.min(1, q.pts / FULL), g.length > 2 ? 104 : 124)}</div>`).join("")}</div>`).join(""); };
+const SHARE_NOTE = `<p class="hint">친구에게는 <b>별명, 캐릭터, 이번 달 운동 횟수와 하트</b>만 보여요. 몸무게, 인바디, 종목, 무게, 메모는 보내지 않아요. 링크를 아는 사람은 누구나 이 방을 볼 수 있어요.</p>`;
+const nameBox = () => `<label class="fld">별명 (8자까지)<input class="in" id="nick" maxlength="8" autocomplete="off" value="${esc(db.room ? db.room.name : "")}"></label>`;
+function openMeet(){
+  if (!db.room) { openDlg(head("친구랑 만나기") + `<section class="card"><h2>친구 방 만들기</h2><p>링크를 보내면 친구 캐릭터가 내 옆에 서요. 서로 운동할 때마다 몸이 변하는 걸 볼 수 있어요.</p>${nameBox()}${db.hero ? "" : pickHero()}<button class="btn primary full" style="margin-top:12px" data-a="mkroom">방 만들고 링크 보내기</button>${SHARE_NOTE}</section>`); meetOn = false; return; }
+  const M = mates_ && mates_.ym === today().slice(0, 7) ? mates_ : null, F = monthFit(today().slice(0, 7)), list = M ? M.list.map(q => q.own ? {...q, name: db.room.name, sex: db.hero, days: F.days, pts: F.pts} : q) : [{own: true, name: db.room.name, sex: db.hero, days: F.days, pts: F.pts}], sum = list.reduce((a, q) => a + q.pts, 0);
+  openDlg(head("친구랑 만나기") + `<section class="card">${meetScene(list)}<p class="num" style="text-align:center;margin:0">${!M ? "친구를 부르는 중…" : list.length < 2 ? "아직 혼자예요. 링크를 보내 친구를 불러 보세요!" : `이번 달 다 같이 <b style="color:var(--num)">하트 ${sum}개</b>`}</p><button class="btn primary full" style="margin-top:12px" data-a="invite">초대 링크 보내기</button></section>
+    ${list.length > 1 ? `<section class="card"><h2>${+today().slice(5, 7)}월 하트</h2>${list.map(q => `<div style="padding:8px 0"><div class="between"><b>${esc(q.name)}${q.own ? " (나)" : ""}</b><span class="hint num" style="margin:0">운동 ${q.days}일 · ${shapeName(Math.min(1, q.pts / FULL))}</span></div>${gauge(q.pts, 22)}</div>`).join("")}</section>` : ""}
+    <section class="card"><details><summary>별명 바꾸기 · 방 나가기</summary>${nameBox()}<div class="row" style="margin-top:12px"><button class="btn sm" data-a="renick">별명 저장</button><button class="btn sm danger" data-a="leave">방 나가기</button></div>${SHARE_NOTE}</details></section>`);
+  meetOn = true;
+}
+const nick = () => { const v = $("nick").value.trim(); if (!v) { toast("별명을 적어 주세요"); $("nick").focus(); } return v; };
+async function shareRoom(){ const url = roomLink(db.room.id); try { if (navigator.share) { await navigator.share({title: "운동일지", text: `${db.room.name}의 캐릭터가 기다려요! 같이 몸 만들어요`, url}); return; } } catch(e){ if (e && e.name === "AbortError") return; } copy(url, "초대 링크를 복사했어요. 친구에게 보내 주세요"); }
+async function openJoin(id){
+  joinId = id; if (db.room && db.room.id === id) { openMeet(); syncRoom(); return; }
+  openDlg(head("친구 초대") + `<section class="card"><p>초대장을 여는 중…</p></section>`); let d;
+  try { d = await fb("rooms/" + id); } catch(e){ closeDlg(); fbErr(e); return; }
+  if (joinId !== id || !dlg.open) return; if (!d || d.data.title !== ROOM_T) { closeDlg(); toast("이 초대 링크의 방을 찾을 수 없어요", 4000); return; }
+  const ps = people(d.data), names = ps.map(x => String(x.name || "친구").slice(0, 8)), full = ps.length >= MAXP;
+  openDlg(head("친구 초대") + `<section class="card">${meetScene(ps.slice(0, 3).map(x => ({name: String(x.name || "친구").slice(0, 8), sex: x.color === "blue" ? "m" : "f", pts: 0}))).replace(/<br><em>.*?<\/em>/g, "")}<h2>${esc(names.join(", "))}님의 초대</h2>${full ? `<p>방이 가득 찼어요 (${MAXP}명).</p>` : `<p>운동할 때마다 캐릭터 몸이 좋아져요. 같이 해요!</p>${/KAKAOTALK|Instagram|NAVER|Line\//i.test(navigator.userAgent) ? `<p style="color:var(--num)">지금은 메신저 안에서 열렸어요. 여기서 참여하면 기록이 크롬이나 사파리와 따로 저장되니, 메뉴에서 <b>다른 브라우저로 열기</b>를 먼저 눌러 주세요.</p>` : ""}${db.room ? `<p class="hint">지금 있는 방에서는 나가게 돼요.</p>` : ""}${nameBox()}${db.hero ? "" : pickHero()}<button class="btn primary full" style="margin-top:12px" data-a="join">참여하기</button>${SHARE_NOTE}`}</section>`);
+}
+async function leaveRoom(R){ await editRoom(R.id, ps => ps.length > 1 && ps.some(x => x.id === R.pid) ? ps.filter(x => x.id !== R.pid) : null).catch(e => { if (e.code !== "GONE") throw e; }); await fb(`rooms/${R.id}/records/${R.pid}_${today().slice(0, 7)}`, {pid: R.pid, ym: today().slice(0, 7), days: {}}).catch(() => {}); }
+let busy = false; const once = f => async d => { if (busy) return; busy = true; try { await f(d); } catch(e){ fbErr(e); } finally { busy = false; } };
+const FA = {
+  meet: () => { openMeet(); if (db.room) syncRoom(); }, invite: () => shareRoom(),
+  mkroom: once(async () => { const name = nick(); if (!name) return; if (!db.hero) { toast("캐릭터를 골라 주세요"); return; } const R = {id: rndId(24), pid: "p" + rndId(10), name}; const old = db.room; db.room = R; try { await fb("rooms/" + R.id, roomDoc([meP()]), "new"); } catch(e){ db.room = old; throw e; } mates_ = null; save(); openMeet(); syncRoom(); shareRoom(); }),
+  join: once(async () => { const name = nick(); if (!name) return; if (!db.hero) { toast("캐릭터를 골라 주세요"); return; } const old = db.room, R = {id: joinId, pid: "p" + rndId(10), name}; db.room = R; let full = false; try { await editRoom(R.id, ps => { full = ps.length >= MAXP; return full ? null : [...ps, meP()]; }); } catch(e){ db.room = old; throw e; } if (full) { db.room = old; toast("방이 가득 찼어요"); return; } if (old) leaveRoom(old).catch(() => {}); mates_ = null; save(); openMeet(); syncRoom(); toast("친구를 만났어요!"); }),
+  renick: () => { const name = nick(); if (!name) return; db.room.name = name; if (save()) toast("저장했어요"); openMeet(); syncRoom(); },
+  leave: once(async () => { if (!confirm("방에서 나갈까요? 내 캐릭터가 친구 화면에서 사라져요. 내 운동 기록은 그대로예요.")) return; const R = db.room; db.room = null; meetOn = false; try { await leaveRoom(R); } catch(e){ db.room = R; meetOn = true; throw e; } mates_ = null; save(); closeDlg(); toast("방에서 나왔어요"); })
+};
+function meetCard(){ const M = db.room && mates_ && mates_.ym === today().slice(0, 7) ? mates_.list.filter(q => !q.own) : []; return `<button class="btn full" style="margin:0 3px 20px;width:calc(100% - 6px)" data-a="meet">${!db.room ? "+ 친구 초대해서 같이 하기" : M.length ? esc(M.map(q => q.name + " ♥" + q.pts).join("  ")) + " 만나러 가기" : "친구랑 만나기"}</button>`; }
+function checkHash(){ const id = location.hash.slice(1); if (!ROOM_RE.test(id)) return; window.history.replaceState(window.history.state, "", location.pathname + location.search); if (dlg.open && !mayClose()) return; openJoin(id); }
+
 /* ---------- calendar: volume, weight and muscle by day ---------- */
 let calM = today().slice(0, 7), calD = null, bodyD = null;
 const addM = (m, n) => { const [y, k] = m.split("-").map(Number), d = new Date(y, k - 1 + n, 1); return d.getFullYear() + "-" + p2(d.getMonth() + 1); };
@@ -834,7 +910,7 @@ function openDlg(html){ $("dbody").innerHTML = html; if (!dlg.open) { dlg.showMo
 /* Android back button closes the dialog instead of leaving the app */
 let pushed = false; function history_push(){ window.history.pushState({d: 1}, ""); pushed = true; }
 function closeDlg(){ if (dlg.open) dlg.close(); }
-dlg.addEventListener("close", () => { ed = imp = view = null; if (pushed) { pushed = false; window.history.back(); } render(); });
+dlg.addEventListener("close", () => { ed = imp = view = null; meetOn = false; joinId = null; if (pushed) { pushed = false; window.history.back(); } render(); });
 dlg.addEventListener("cancel", ev => { if (!mayClose()) ev.preventDefault(); });
 window.addEventListener("popstate", () => { if (!dlg.open) return; if (!mayClose()) { window.history.pushState({d: 1}, ""); return; } pushed = false; dlg.close(); });
 function mayClose(){ return !(ed && ed.dirty || imp && imp.res) || confirm("저장하지 않은 내용이 있어요. 닫을까요?"); }
@@ -1176,7 +1252,7 @@ const redraw = () => { ed.dirty = true; $("rows").innerHTML = ed.ss ? ssRows() :
 const A = {
   tab: d => { bodyD = null; tab = d.k; render(); scrollTo(0, 0); }, day: d => { cur = addDays(cur, +d.n); render(); }, more: () => { shown += 20; render(); },
   calm: d => { calM = addM(calM, +d.n); calD = null; render(); }, calnow: () => { calM = today().slice(0, 7); calD = null; render(); }, calday: d => { calD = calD === d.date ? null : d.date; render(); if (calD) { const f = document.querySelector(`.cd[data-date="${calD}"]`); if (f) f.focus({preventScroll: true}); $("calday").scrollIntoView({block: "nearest"}); } }, bodyat: d => { bodyD = d.date; tab = "body"; render(); scrollTo(0, 0); },
-  game: () => { gameN = 12; openGame(); }, gamemore: () => { const y = dlg.scrollTop; gameN += 24; openGame(); dlg.scrollTop = y; }, sex: d => { db.hero = d.k; save(); if (dlg.open) openGame(); else render(); },
+  game: () => { gameN = 12; openGame(); }, gamemore: () => { const y = dlg.scrollTop; gameN += 24; openGame(); dlg.scrollTop = y; }, sex: d => { db.hero = d.k; save(); if ($("nick")) document.querySelectorAll("#dbody .pickh button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === d.k)); else if (dlg.open) openGame(); else render(); },
   open: d => { tab = "log"; cur = d.date; render(); scrollTo(0, 0); }, add: () => openEditor(), edit: d => { const l = logOf(d.date), i = l.items.find(x => x.id === d.id), g = mates(l, i); if (g.length > 1 && lined(g)) openSS(g.map(x => ({ex: x.ex, m: x.m || "", id: x.id, note: x.note || ""})), g); else openEditor(i); }, close: () => { if (mayClose()) closeDlg(); },
   routine: d => { const src = logOf(d.date), l = ensureLog(), have = new Set(l.items.map(i => i.ex)); const g = {}; let n = 0; src.items.forEach(i => { if (!have.has(i.ex)) { l.items.push({id: uid(), ex: i.ex, m: i.m, note: "", sets: [], ...(i.ss ? {ss: g[i.ss] || (g[i.ss] = uid())} : {})}); n++; } }); if (!l.title) l.title = src.title; save(); render(); scrollTo(0, 0); toast(`${fmtD(cur)}에 종목 ${n}개를 불러왔어요`); },
   copyday: () => copy(memoOf(logOf(cur)), "메모 형식으로 복사했어요"), copyall: () => copy(db.logs.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(memoOf).join("\n\n"), "전체 기록을 복사했어요"),
@@ -1217,6 +1293,7 @@ const A = {
   import: openImport, import2: () => openImport(), parse: () => parseImport(htmlToText($("memo").value)), memofile: () => $("f-memo").click(), mapto: d => { imp.names[+d.i].to = d.to; $("map" + d.i).innerHTML = mapHtml(+d.i); }, mapopen: d => { imp.names[+d.i].open = true; $("map" + d.i).innerHTML = mapHtml(+d.i); }, doimport: doImport, csv: () => $("f-csv").click(), backup, restore: () => $("f-backup").click(), snooze: () => { lsPut(SNZ, Date.now() + DAY); render(); },
   delbody: d => { if (!confirm(fmtD(d.date) + " 측정을 삭제할까요?")) return; db.body = db.body.filter(b => b.date !== d.date); save(); render(); }
 };
+Object.assign(A, FA);
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-a]"); if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset); });
 document.addEventListener("input", ev => { const t = ev.target;
   if (t.id === "q") { ed.q = t.value; $("sug").innerHTML = sugHtml(); }
@@ -1239,7 +1316,7 @@ document.addEventListener("submit", ev => { ev.preventDefault(); if (ev.target.i
   putBody(o); if (save()) toast("저장했어요"); render(); });
 window.addEventListener("storage", ev => { if (ev.key === KEY) { loadBroken = false; load(); if (!dlg.open) render(); } });
 let tt; function toast(m, ms){ const el = $("toast"); (dlg.open ? dlg : document.body).appendChild(el); el.textContent = m; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, ms || 2600); }
-render();
+render(); checkHash(); window.addEventListener("hashchange", checkHash); syncRoom();
 (async () => { try { persisted = navigator.storage && navigator.storage.persist ? (await navigator.storage.persisted()) || (await navigator.storage.persist()) : false; } catch(e){ persisted = false; } if (tab === "set") render(); })();
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("workout-sw.js", {scope: "./workout"}).catch(() => {});
 </script>
