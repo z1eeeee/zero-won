@@ -408,6 +408,8 @@ function parseMemo(text){
       if (isCardio(n.replace(/[\d(].*$/, "").trim() || n)) { const h = n.match(/^([^\d(]*?)\s*((?:경사도?|속도|시속|레벨|lv\.?)?\s*[\d(].*)$/i); if (h && h[1].trim()) { tail = parseCardio(h[2]); if (tail) n = h[1].trim(); } }
       else if ((m = n.match(/^(.*?[가-힣a-z)])\s*(\(?(?:맨몸|빈바)?\*?\s*\d.*)$/i)) && okName(m[1]) && (tail = parseSets(m[2].replace(/\.$/, "")))) n = m[1].trim();
       n = n.replace(/^파나타\s*|\s*파나타$/, () => { it.paren.push("파나타"); return ""; });
+      /* 숄더프레스머신 = 숄더프레스 on a machine: same exercise, compared machine with machine */
+      if (/머신$/.test(n) && !isCardio(n)) { const base = n.replace(/\s*머신$/, ""); if (okName(base) && guessKind(base).kind === "free") { n = base; it.paren.push("머신"); } }
       n = n.replace(/\s*(언더그립|오버그립)$/, (_, g) => { it.paren.push(g); return ""; });
       it.name = n; if (tail) it.sets.push(...tail); return it; });
     pr.forEach(x => { const w = x.match(/^([\d.]+)(?:\+([\d.]+))?\s*(kg|lb)$/i), last = its[its.length - 1];
@@ -787,9 +789,10 @@ function htmlToText(t){ if (!/<(br|p|div|html|body)\b/i.test(t)) return t; const
 const WEAK = new Set(["덤벨", "케이블", "머신", "바벨", "트셉", "힙", "벤치", "플라이"]);
 /* different names treated as one exercise: merged by default on import, changeable there (machine tags still keep machines apart) */
 const SAME = ["케이블트셉푸쉬다운|케이블푸쉬다운|트셉푸쉬다운", "이너싸이|어덕션|힙어덕션", "아웃타이|어브덕션|힙어브덕션", "바벨스쿼트|백스쿼트|스쿼트", "인클라인벤치프레스|인클라인프레스", "스티프데드|덤벨스티프데드",
-  "트셉킥백|덤벨트셉킥백|덤벨킥백|킥백", "오버헤드트셉익스텐션|덤벨오버헤드트셉익스텐션|오버헤드익스텐션", "암풀다운|케이블암풀다운", "사레레|덤벨사레레", "힙브릿지|브릿지"].map(g => g.split("|").map(keyOf));
+  "트셉킥백|덤벨트셉킥백|덤벨킥백|킥백", "오버헤드트셉익스텐션|덤벨오버헤드트셉익스텐션|오버헤드익스텐션", "암풀다운|케이블암풀다운", "사레레|덤벨사레레", "힙브릿지|브릿지", "와이드스쿼트|덤벨와이드스쿼트", "트셉익스텐션|덤벨트셉익스텐션", "덤벨숄더프레스|숄더프레스"].map(g => g.split("|").map(keyOf));
+const isSame = (a, b) => SAME.some(g => g.includes(keyOf(a)) && g.includes(keyOf(b)));
 const noMach = x => strip(x).replace(/머신$/, "");
-function alike(a, b){ const s = sameness(a, b); if (s >= .8) return s; if (SAME.some(g => g.includes(keyOf(a)) && g.includes(keyOf(b)))) return .95;
+function alike(a, b){ const s = sameness(a, b); if (s >= .8) return s; if (isSame(a, b)) return .95;
   if (keyOf(noMach(a)) === keyOf(noMach(b)) && guessKind(noMach(a)).kind === "machine") return .95; const ta = toks(a), tb = toks(b), oa = ta.filter(t => !tb.includes(t)), ob = tb.filter(t => !ta.includes(t)), d = oa.concat(ob); if (d.length && (!oa.length || !ob.length) && d.length <= 2 && d.every(t => WEAK.has(t)) && ta.some(t => tb.includes(t) && !WEAK.has(t))) return .75;
   const sd = x => SEED.find(z => namesOf(z).some(n => keyOf(n) === keyOf(x))), sa = sd(a); return sa && sa === sd(b) ? .78 : 0; }
 /* a bare "40*20*1": kg or lb? 1) closest written-out weight of the same exercise, nearer dates first
@@ -815,10 +818,14 @@ function parseImport(text){
   names.forEach((g, gi) => {
     const own = db.ex.find(e => namesOf(e).some(n => keyOf(n) === g.k)); if (own) { g.to = "e:" + own.id; return; }
     let best = {s: 0}; db.ex.forEach(e => namesOf(e).forEach(n => { const s = alike(n, g.name); if (s > best.s) best = {s, to: "e:" + e.id}; }));
-    names.slice(0, gi).forEach((x, j) => { if (x.to !== "new" || apart(x, g) && sameness(x.name, g.name) < 1) return; const s = alike(x.name, g.name); if (s > best.s) best = {s, to: "g:" + j}; });
+    names.slice(0, gi).forEach((x, j) => { if (x.to !== "new" || apart(x, g) && !isSame(x.name, g.name)) return; const s = alike(x.name, g.name); if (s > best.s) best = {s, to: "g:" + j}; });
     g.to = best.s >= .8 ? best.to : "new"; g.like = best.s >= .7 ? best.to : null;
   });
-  Object.assign(imp, {res, names, parens, skip: true, uq: {}, gym: ""}); drawImport();
+  /* a single weight far above everything else for that exercise is usually a typo and would become a false best record */
+  const grp = new Map(); names.forEach((g, i) => { let j = i; while (names[j].to[0] === "g") j = +names[j].to.slice(2); g.recs.forEach(x => { if (x.s.w == null) return; const k = j + "|" + (x.m === "덤벨" ? "" : x.m), kg = x.s.w * ((x.s.ug || x.s.u) === "lb" ? LB : 1); if (!grp.has(k)) grp.set(k, []); grp.get(k).push({kg, d: x.d, s: x.s, name: g.name}); }); });
+  const odd = []; grp.forEach(a => { if (a.length < 6) return; a.sort((x, y) => y.kg - x.kg); const hi = a[0], next = a.find(x => x.d !== hi.d); if (next && hi.kg > next.kg * 1.8) odd.push(`${hi.d} ${hi.name} ${hi.s.w}${hi.s.ug || hi.s.u} → 다른 날 최고는 ${r1(next.kg)}kg이에요. 오타라면 저장한 뒤 그 날짜에서 고쳐 주세요`); });
+  res.warn.unshift(...odd);
+  Object.assign(imp, {res, names, parens, odd: odd.length, skip: true, uq: {}, gym: ""}); drawImport();
 }
 const impName = to => to[0] === "e" ? exById(to.slice(2)).name : imp.names[+to.slice(2)].name;
 function mapHtml(i){ const g = imp.names[i], forms = [...g.forms.keys()];
@@ -831,7 +838,7 @@ function drawImport(){
   const pr = (p, i) => `<div class="map row" style="justify-content:space-between"><span><b>${esc(p.t)}</b> <span class="hint">${p.n}회</span></span><select class="in" data-par="${i}" aria-label="${esc(p.t)} 종류"><option value="1" ${p.m ? "selected" : ""}>머신·기구</option><option value="" ${p.m ? "" : "selected"}>메모</option></select></div>`;
   openDlg(head("읽은 결과 확인") + `<section class="card"><b style="font-size:1.1rem">${res.logs.length}일 · 종목 ${names.length}개 · 세트 ${sets.toLocaleString("ko-KR")}줄</b><p class="hint">${ds[0]} ~ ${ds[ds.length - 1]}<br>아래는 모두 기본값이 골라져 있어요. 바쁘면 바로 저장하고, 나중에 종목 화면에서 고쳐도 돼요.</p>${dup ? `<label class="row"><input type="checkbox" id="iskip" ${imp.skip ? "checked" : ""}> 이미 기록이 있는 ${dup}일은 건너뛰기</label>` : ""}
     <label class="fld" style="margin-top:8px">이 기록들의 헬스장 (모르면 비워 두세요)<input class="in" id="igym" value="${esc(imp.gym)}" maxlength="30"></label>
-    ${res.warn.length ? `<details style="margin-top:10px"><summary>확인할 줄 ${res.warn.length}개</summary>${res.warn.map(w => `<p class="hint">${esc(w)}</p>`).join("")}</details>` : ""}</section>
+    ${res.warn.length ? `<details ${imp.odd ? "open" : ""} style="margin-top:10px"><summary>확인할 줄 ${res.warn.length}개</summary>${res.warn.slice(0, imp.odd || 1e4).map(w => `<p class="hint">${esc(w)}</p>`).join("")}${imp.odd && res.warn.length > imp.odd ? `<details><summary style="font-size:.95rem">나머지 ${res.warn.length - imp.odd}개</summary>${res.warn.slice(imp.odd).map(w => `<p class="hint">${esc(w)}</p>`).join("")}</details>` : ""}</details>` : ""}</section>
   ${uq.length ? `<section class="card"><h2>단위가 없는 무게</h2><p class="hint">같은 종목의 가까운 기록과 비교해 추정했어요. 머신에 적힌 단위와 다르면 바꿔 주세요.</p>${uq.map(i => { const u = names[i].recs.filter(x => x.s.uq), c = k => u.filter(x => x.s.ug === k), v = a => [...new Set(a.map(x => x.s.w))].slice(0, 6).join(", "); return `<div class="map"><b>${esc(names[i].name)}</b><div class="hint num" style="margin:2px 0">${["lb", "kg"].filter(k => c(k).length).map(k => `${k}로 추정: ${v(c(k))} (${c(k).length}줄)`).join("<br>")}</div><select class="in wide" data-uq="${i}" aria-label="${esc(names[i].name)} 단위"><option value="">추정대로</option><option value="kg" ${imp.uq[i] === "kg" ? "selected" : ""}>모두 kg</option><option value="lb" ${imp.uq[i] === "lb" ? "selected" : ""}>모두 lb</option></select></div>`; }).join("")}</section>` : ""}
   ${ask.length ? `<section class="card"><h2>같은 운동인가요? (${ask.length})</h2><p class="hint">비슷한 이름끼리 모았어요. 확실한 것은 이미 합쳐 두었으니 다르면 바꿔 주세요.</p>${ask.map(row).join("")}</section>` : ""}
   <section class="card"><details><summary>나머지 종목 ${rest.length}개</summary>${rest.map(row).join("")}</details></section>
