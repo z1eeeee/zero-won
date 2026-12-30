@@ -46,12 +46,12 @@ h3{font-size:1.05rem}
 .btn{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 3px 0 var(--line)}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn.sm{padding:5px 12px;font-size:.88rem}
+.btn.sm{padding:5px 12px;font-size:.88rem;min-height:44px}
 .btn.danger{color:var(--bad)}
 .btn.full{width:100%}
 .ic{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--surface);font-weight:700;display:grid;place-items:center;padding:0;flex:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.chip{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:.88rem;min-height:34px}
+.chip{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:.88rem;min-height:42px}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .item{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:10px 2px;border-bottom:1px dashed var(--line)}
 .item:focus-visible{outline:3px solid var(--acc)}
@@ -138,7 +138,7 @@ h2{width:fit-content;background:var(--lab);color:#fff!important;padding:3px 10px
 .tabs button span{height:24px;display:grid;place-items:center;filter:none;margin-bottom:2px}
 .tabs button span{color:var(--tc)}.tabs button[aria-current="page"]{color:var(--tc);box-shadow:inset 0 3px 0 var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}
 .pd{display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--pc);box-shadow:0 0 6px var(--pc)}
-.toast{background:#fff;color:#14123F;--e:#070820;--sh:#A9E4F7}
+.toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px));background:#fff;color:#14123F;--e:#070820;--sh:#A9E4F7}
 .banner{--e:#F0384F}
 .px{display:block;shape-rendering:crispEdges}
 .stage{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;width:calc(100% - 6px);height:222px;margin:0 3px 20px;overflow:hidden;--e:#070820;
@@ -165,6 +165,20 @@ h2{width:fit-content;background:var(--lab);color:#fff!important;padding:3px 10px
 .meet .nm{position:relative;background:#fff;color:#14123F;font-size:.8rem;padding:2px 7px 4px;margin-bottom:9px;text-align:center;line-height:1.3;max-width:92px;overflow-wrap:anywhere;box-shadow:0 -2px 0 #070820,0 2px 0 #070820,-2px 0 0 #070820,2px 0 0 #070820}
 .meet .nm em{font-style:normal;color:#C4213A;font-weight:700;white-space:nowrap}
 .meet .who:nth-child(odd) .f1{animation-delay:-.3s}.meet .who:nth-child(odd) .f2{animation-delay:-.9s}
+/* entry screen: quick fill, one-hand steppers, set checks */
+.qk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 3px 18px}
+.qk .btn{padding:6px 4px 10px;font-size:.92rem;line-height:1.35;overflow-wrap:anywhere}.qk small{display:block;font-weight:400;color:var(--muted);font-size:.76rem}
+.stp{display:none;grid-template-columns:1.6em minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) 36px;gap:6px;margin:0 0 6px}.stp.b{grid-template-columns:1.6em 1fr 1fr 36px}.stp.p{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);margin-bottom:10px}
+.act>.stp,.act>div>.stp{display:grid}.stp div{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.stp button{border:0;background:var(--btn);color:#fff;font-weight:700;min-height:42px;padding:0;font-size:.86rem;touch-action:manipulation}.stp button:active{background:var(--btn-d)}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px 1.6em}.seg .dots{margin-left:0}
+.dots button{width:42px;height:42px;border:2px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;padding:0;touch-action:manipulation}
+.dots button[aria-pressed="true"]{background:#1C8F57;border-color:var(--ok);color:#fff}
+.addbar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:2;padding:0 17px 10px;max-width:640px;margin:0 auto}
+.haslog{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+.rest{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 34px);max-width:606px;bottom:calc(142px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;align-items:center;gap:12px;background:#fff;color:#14123F;padding:8px 10px 12px 12px;box-shadow:0 -3px 0 #070820,0 3px 0 #070820,-3px 0 0 #070820,3px 0 0 #070820,inset 0 -4px 0 #A9E4F7}
+dialog .rest{bottom:calc(88px + env(safe-area-inset-bottom,0px))}.rest b{flex:1;font-size:1.05rem}.rest.over{background:var(--num)}
+.dlg.resting{padding-bottom:0}.dlg.resting::after{content:"";display:block}.resting .dfoot{padding-top:76px}
 /* calendar */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px}
 .cal .w{text-align:center;font-size:.8rem;color:var(--muted)}
@@ -185,6 +199,7 @@ h2{width:fit-content;background:var(--lab);color:#fff!important;padding:3px 10px
 <div class="wrap" id="main"></div>
 <nav class="tabs" aria-label="메뉴"><div id="tabs"></div></nav>
 <dialog id="dlg" aria-label="입력 화면"><div class="dlg" id="dbody"></div></dialog>
+<div class="rest num" id="rest" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <input type="file" id="f-backup" accept=".txt,.json,text/plain,application/json" hidden>
 <input type="file" id="f-memo" accept=".html,.htm,.txt,text/html,text/plain" hidden>
@@ -626,6 +641,7 @@ const TABS = [["log", "기록"], ["cal", "캘린더"], ["ex", "종목"], ["body"
 function render(){
   document.documentElement.style.setProperty("--acc", TC[tab]);
   $("tabs").innerHTML = TABS.map(([k, n]) => `<button type="button" data-a="tab" data-k="${k}" style="--tc:${TC[k]}" ${tab === k ? 'aria-current="page"' : ""}><span>${px(SP[k], 24)}</span>${n}</button>`).join("");
+  $("main").classList.toggle("haslog", tab === "log");
   $("main").innerHTML = (loadBroken ? `<div class="banner" role="alert"><span>저장된 기록을 읽지 못했어요. 원본은 건드리지 않고 그대로 두었어요. 설정에서 백업을 복원해 주세요.</span></div>` : "") + {log: vLog, cal: vCal, ex: vEx, body: vBody, set: vSet}[tab]();
 }
 const mates = (l, i) => i.ss ? l.items.filter(x => x.ss === i.ss) : [i];
@@ -653,7 +669,7 @@ function vLog(){
       <label class="fld">헬스장<input class="in" data-c="gym" list="gyms" value="${esc(l ? l.gym : db.gym)}" placeholder="예: 회사 앞" maxlength="30"></label></div>
     <datalist id="gyms">${gyms.map(g => `<option value="${esc(g)}">`).join("")}</datalist>
     <div style="margin:8px 0">${l ? l.items.map(i => itemRow(l, i, "edit")).join("") : ""}</div>${l && l.items.length ? volCard(l) : ""}
-    <button class="btn primary full" type="button" data-a="add">+ 종목 추가</button>
+    <div class="addbar"><button class="btn primary full" type="button" data-a="add">+ ${cur === today() ? "" : fmtD(cur) + "에 "}종목 추가</button></div>
     <label class="fld" style="margin-top:12px">컨디션·메모<input class="in" data-c="note" value="${esc(l ? l.note : "")}" placeholder="예: 몸살, 잠 부족" maxlength="200"></label>
     ${l && l.items.length ? `<div class="row" style="margin-top:12px"><button class="btn sm" data-a="copyday">메모로 복사</button><button class="btn sm danger" data-a="delday">이 날 기록 삭제</button></div>` : ""}
   </section>
@@ -900,6 +916,8 @@ function vSet(){ const last = lsNum(BK);
   <section class="card"><h2>백업</h2><p class="hint">기록은 이 휴대폰 브라우저에만 저장돼요. 휴대폰을 바꾸거나 브라우저 데이터를 지우기 전에 꼭 백업하세요.</p>
     <p class="hint">마지막 백업: ${last ? new Date(last).toLocaleDateString("ko-KR") : "없음"}<br>브라우저 자동 삭제 방지: ${persisted === null ? "확인 중" : persisted ? "켜짐" : "허용되지 않음 (백업을 자주 해 주세요)"}</p>
     <div class="row"><button class="btn primary" data-a="backup">백업 파일 저장</button><button class="btn" data-a="restore">백업 복원</button><button class="btn" data-a="copyall">전체를 메모로 복사</button></div></section>
+  <section class="card"><h2>폰 바꿀 때</h2><p class="hint">1. 옛 폰: 위의 <b>백업 파일 저장</b>을 눌러 구글 드라이브나 카톡 ‘나에게 보내기’로 보내세요.</p><p class="hint">2. 새 폰: 같은 주소로 앱을 열고 파일을 내려받은 뒤 <b>백업 복원</b>에서 고르세요.</p><p class="hint">3. 새 폰에서 기록이 다 보이는지 확인한 다음 옛 폰을 정리하세요. 운동 기록, 인바디, 캐릭터, 친구 방이 모두 옮겨져요. 두 폰의 기록은 서로 합쳐지지 않으니 그 뒤로는 새 폰에서만 쓰세요.</p></section>
+  <section class="card"><h2>휴식 타이머</h2><p class="hint">오늘 세트를 체크하면 시작돼요. 0으로 두면 꺼져요. 화면이 꺼져 있거나 다른 앱을 보는 동안에는 알림이 늦거나 안 울릴 수 있어요.</p><label class="fld" style="max-width:10em">기본 시간 (초)<input class="in num" inputmode="numeric" data-rsec value="${restSec()}"></label></section>
   <section class="card"><h2>빈바 무게</h2><p class="hint">‘빈바’나 ‘EZ바’만 적고 무게를 안 쓴 세트를 볼륨에 넣을 때 쓰는 무게예요. 비워 두면 볼륨에서 빠져요.</p><div class="grid2">${[["bar", "바벨 빈바"], ["smith", "스미스머신 빈바"], ["ez", "EZ바"], ["mach", "그 밖의 머신 빈바·기본"]].map(([k, n]) => `<label class="fld">${n} (kg)<input class="in num" inputmode="decimal" data-bar="${k}" value="${esc((db.bars || BAR0)[k])}" placeholder="제외"></label>`).join("")}</div></section>
   <section class="card"><h2>비교 기준</h2><p class="hint"><b>덤벨·바벨·맨몸</b>은 어느 헬스장에서 하든 지난 기록과 바로 비교해요.</p><p class="hint"><b>머신</b>은 머신 이름이 같은 기록끼리 비교하고, 이름을 비워 두면 같은 헬스장 기록끼리 비교해요. 맞는 기록이 없으면 다른 머신 기록을 참고용으로만 보여 줘요.</p><p class="hint"><b>볼륨</b>은 무게 × 횟수 × 세트예요. lb는 kg으로 바꿔 계산하고, ‘씩’은 적은 무게(한쪽) 그대로 계산해요. 맨몸·버티기·유산소와 어시스트풀업의 보조 무게는 볼륨에 넣지 않아요.</p></section>`;
 }
@@ -910,7 +928,7 @@ function openDlg(html){ $("dbody").innerHTML = html; if (!dlg.open) { dlg.showMo
 /* Android back button closes the dialog instead of leaving the app */
 let pushed = false; function history_push(){ window.history.pushState({d: 1}, ""); pushed = true; }
 function closeDlg(){ if (dlg.open) dlg.close(); }
-dlg.addEventListener("close", () => { ed = imp = view = null; meetOn = false; joinId = null; if (pushed) { pushed = false; window.history.back(); } render(); });
+dlg.addEventListener("close", () => { if (ed) { try { localStorage.removeItem(DRAFT); } catch(e){} } ed = imp = view = null; meetOn = false; joinId = null; if (pushed) { pushed = false; window.history.back(); } render(); });
 dlg.addEventListener("cancel", ev => { if (!mayClose()) ev.preventDefault(); });
 window.addEventListener("popstate", () => { if (!dlg.open) return; if (!mayClose()) { window.history.pushState({d: 1}, ""); return; } pushed = false; dlg.close(); });
 function mayClose(){ return !(ed && ed.dirty || imp && imp.res) || confirm("저장하지 않은 내용이 있어요. 닫을까요?"); }
@@ -924,7 +942,7 @@ function openEditor(item){
 }
 const toRow = s => { const x = {...s}; if (isC(s)) { const t = Math.round((s.min || 0) * 60); x.mm = t ? Math.floor(t / 60) : ""; x.ss = t % 60 || ""; } else if (s.t != null) { x.mm = Math.floor(s.t / 60) || ""; x.ss = s.t % 60 || (s.t ? 0 : ""); } return x; };
 const blankHold = () => ({t: 0, mm: "", ss: "", n: 1});
-const newRow = () => { const e = exById(ed.ex), l = ed.rows[ed.rows.length - 1]; if (e.kind === "cardio") return {mm: "", ss: "", n: l ? l.n : 1}; if (l) { const c = {...l}; delete c.c; return c; }
+const newRow = () => { const e = exById(ed.ex), l = ed.rows[ed.rows.length - 1]; if (e.kind === "cardio") return {mm: "", ss: "", n: l ? l.n : 1}; if (l) { const c = {...l}; delete c.c; delete c.done; return c; }
   if (e.kind === "body") { const h = hist(ed.ex, cur)[0], s = h && h.item.sets[0]; return (s ? s.t != null : /플랭크|버티기|매달리기|행잉$|월싯/.test(e.name)) ? blankHold() : {r: "", n: 1}; } return {w: "", u: lastUnit(), r: "", n: 1}; };
 /* which boxes each kind of cardio shows first; the rest sit under "더 입력" */
 const CN = {km: ["거리", "km"], kmh: ["속도", "km/h"], inc: ["경사", "%"], lv: ["레벨", ""], fl: ["층수", "층"], cnt: ["횟수", "회"], kcal: ["칼로리", "kcal"]};
@@ -972,6 +990,11 @@ function prevHtml(c, pi){
   if (h.length > 1 && pi == null) s += `<details style="margin-top:8px"><summary>이전 기록 더 보기</summary>${h.filter(y => y !== x).slice(0, 6).map(y => `<div class="num" style="font-size:.88rem;padding:4px 0">${fmtD(y.date)}${e.kind === "machine" || y.item.m ? ` <span class="tag">${esc(y.vn)}</span>` : ""}<br>${esc(fmtSets(y.item.sets))}</div>`).join("")}</details>`;
   return s + `</div>`;
 }
+/* the same three records as prevHtml, short enough to sit above the boxes */
+function quickPrev(){ const {e, hit, x, avg, best} = sources(ed); if (!x) return `<p class="hint">첫 기록이에요.</p>`;
+  const short = sets => { const t = stat(sets, e); return !t ? fmtSets(sets) : t.k === "w" ? wt(top1For(sets, e)) + " × " + t.r : t.k === "t" ? dur(t.t) : t.k === "r" ? t.r + "회" : [t.min ? fmtMin(t.min) : "", t.km ? r1(t.km) + "km" : ""].filter(Boolean).join(" "); };
+  const b = (src, name, text, sub) => `<button type="button" class="btn" data-a="fill" data-src="${src}" aria-label="${name} 기록으로 채우기"><small>${name}</small>${esc(text)}<small>${sub}</small></button>`;
+  return `<div class="qk">${b("last", hit ? "직전" : "다른 머신", short(x.item.sets), fmtD(x.date))}${avg ? b("avg", "3개월 평균", avg.text.replace(/회? × \d+세트$/, ""), avg.sets[0].w != null && !avg.text.startsWith(wt(avg.sets[0]) + " ") ? wt(avg.sets[0]) + "로 채움" : "최근 " + avg.n + "번") : ""}${best ? b("best", "최고", short(best.x.item.sets), fmtD(best.x.date)) : ""}</div>`; }
 const fillSets = (c, src) => { const q = sources(c); return (src === "avg" ? q.avg.sets : src === "best" ? q.best.x.item.sets : q.x.item.sets).map(toRow); };
 const timeBoxes = (r, i, what) => `<div class="tm"><input class="in num" inputmode="numeric" data-r="${i}" data-k="mm" value="${esc(r.mm)}" aria-label="${what} 분"><span>분</span><input class="in num" inputmode="numeric" data-r="${i}" data-k="ss" value="${esc(r.ss)}" aria-label="${what} 초"><span>초</span></div>`;
 function cardioHtml(){
@@ -983,20 +1006,29 @@ function cardioHtml(){
     <details ${rest.some(k => r[k]) ? "open" : ""}><summary style="font-size:.95rem">더 입력</summary><div class="grid2">${rest.map(k => box(r, i, k)).join("")}</div></details></div>`; }).join("");
 }
 function holdHtml(){
-  return `<div class="watch"><span class="num" id="sw" role="timer">${swText()}</span><button class="btn ${ed.sw ? "danger" : "primary"}" data-a="sw">${ed.sw ? "멈추고 기록" : "▶ 스톱워치"}</button></div>` + ed.rows.map((r, i) => `<div class="hold"><span class="hint num">${i + 1}</span>${timeBoxes(r, i, i + 1 + "번째")}<div class="tm" style="flex:none"><span>×</span><input class="in num" inputmode="numeric" data-r="${i}" data-k="n" value="${esc(r.n)}" aria-label="${i + 1}번째 세트 수"><span>세트</span></div><button class="x" data-a="rm" data-i="${i}" aria-label="${i + 1}번째 줄 삭제">✕</button></div><div class="chips" style="margin-left:1.6em">${[-5, 5, 10].map(d => `<button class="chip" data-a="secs" data-i="${i}" data-d="${d}">${d > 0 ? "+" : "−"}${Math.abs(d)}초</button>`).join("")}</div>`).join("");
+  return `<div class="watch"><span class="num" id="sw" role="timer">${swText()}</span><button class="btn ${ed.sw ? "danger" : "primary"}" data-a="sw">${ed.sw ? "멈추고 기록" : "▶ 스톱워치"}</button></div>` + ed.rows.map((r, i) => `<div class="hold"><span class="hint num">${i + 1}</span>${timeBoxes(r, i, i + 1 + "번째")}<div class="tm" style="flex:none"><span>×</span><input class="in num" inputmode="numeric" data-r="${i}" data-k="n" value="${esc(r.n)}" aria-label="${i + 1}번째 세트 수"><span>세트</span></div><button class="x" data-a="rm" data-i="${i}" aria-label="${i + 1}번째 줄 삭제">✕</button></div><div class="chips" style="margin-left:1.6em">${[-5, 5, 10].map(d => `<button class="chip" data-a="secs" data-i="${i}" data-d="${d}">${d > 0 ? "+" : "−"}${Math.abs(d)}초</button>`).join("")}</div>${dots(r, i)}`).join("");
 }
 const swText = () => { const t = ed && ed.sw ? Math.floor((Date.now() - ed.sw) / 1000) : 0; return Math.floor(t / 60) + ":" + p2(t % 60); };
 setInterval(() => { const el = $("sw"); if (el && ed && ed.sw) el.textContent = swText(); }, 250);
 const rowSec = r => (num(r.mm) || 0) * 60 + (num(r.ss) || 0);
 const kindOfRow = r => isCardioEd() ? "c" : r.t != null ? "t" : r.w === undefined && !r.l ? "b" : "w";
 const isCardioEd = () => exById(ed.ex).kind === "cardio";
+/* the row in use shows +/- buttons; today's sets can be ticked off, which starts the rest timer */
+const doneN = r => Math.max(0, Math.min(r.done || 0, Math.round(num(r.n) || 0)));
+const actRow = () => { if (ed.act != null && ed.act < ed.rows.length) return ed.act; const i = ed.rows.findIndex(r => doneN(r) < (num(r.n) || 1)); return i < 0 ? ed.rows.length - 1 : i; };
+const dotsIn = (r, i) => { const n = Math.round(num(r.n) || 0); return n > 12 ? "" : Array.from({length: n}, (_, k) => `<button type="button" data-a="done" data-i="${i}" data-k="${k}" aria-pressed="${k < doneN(r)}" aria-label="${i + 1}번째 줄 ${k + 1}세트 완료">${k < doneN(r) ? "✓" : k + 1}</button>`).join(""); };
+const dots = (r, i) => cur === today() ? `<div class="dots" data-dots="${i}">${dotsIn(r, i)}</div>` : "";
+const wStep = c => c.u === "lb" ? 5 : (num(c.w) || 0) && num(c.w) < 10 ? 1 : 2.5;
+const pm = (i, k, v, p, name) => `<div>${[-1, 1].map(q => `<button type="button" data-a="step" data-i="${i}" data-k="${k}" data-v="${q * v}"${p == null ? "" : ` data-p="${p}"`} aria-label="${name} ${v} ${q < 0 ? "빼기" : "더하기"}">${q < 0 ? "−" : "+"}${v}</button>`).join("")}</div>`;
+const steps = (r, i, t) => `<div class="stp ${t === "b" ? "b" : ""}"><span></span>${t === "w" ? pm(i, "w", wStep(r), null, "무게") : t === "t" ? "<span></span>" : ""}${t === "t" ? "<span></span>" : pm(i, "r", 1, null, "횟수")}${pm(i, "n", 1, null, "세트")}</div>`;
+const rw = (i, h) => `<div class="rw ${i === actRow() ? "act" : ""}" data-rw="${i}">${h}</div>`;
 function rowsHtml(){
   if (isCardioEd()) return cardioHtml();
   if (ed.rows.every(r => r.t != null)) return holdHtml();
   const body = ed.rows.every(r => kindOfRow(r) === "b");
-  if (body) return `<div class="set b h"><span></span><span>횟수</span><span>세트</span><span></span></div>` + ed.rows.map((r, i) => `<div class="set b"><span class="hint num">${i + 1}</span><input class="in num" inputmode="numeric" data-r="${i}" data-k="r" value="${esc(r.r)}" aria-label="${i + 1}번째 횟수"><input class="in num" inputmode="numeric" data-r="${i}" data-k="n" value="${esc(r.n)}" aria-label="${i + 1}번째 세트 수"><button class="x" type="button" data-a="rm" data-i="${i}" aria-label="${i + 1}번째 줄 삭제">✕</button></div>`).join("");
-  return `<div class="set h"><span></span><span>무게</span><span>횟수</span><span>세트</span><span></span></div>` + ed.rows.map((r, i) => { const t = kindOfRow(r); return `<div class="set"><span class="hint num">${i + 1}</span>${t === "w" ? `<div class="wu"><input class="in num" inputmode="decimal" data-r="${i}" data-k="w" value="${esc(r.l || r.wl || r.w)}" aria-label="${i + 1}번째 무게"><button type="button" data-a="unit" data-i="${i}" aria-label="단위 바꾸기, 현재 ${r.l || r.u}${r.each ? "씩" : ""}">${r.l ? "–" : r.u + (r.each ? "씩" : "")}</button></div>` : `<span class="hint" style="text-align:center">${t === "t" ? "버티기(초)" : "맨몸"}</span>`}
-    ${t === "t" ? `<input class="in num" inputmode="numeric" data-r="${i}" data-k="sec" value="${rowSec(r) || ""}" aria-label="${i + 1}번째 초">` : `<input class="in num" inputmode="numeric" data-r="${i}" data-k="r" value="${esc(r.r)}" aria-label="${i + 1}번째 횟수">`}<input class="in num" inputmode="numeric" data-r="${i}" data-k="n" value="${esc(r.n)}" aria-label="${i + 1}번째 세트 수"><button class="x" type="button" data-a="rm" data-i="${i}" aria-label="${i + 1}번째 줄 삭제">✕</button></div>`; }).join("");
+  if (body) return `<div class="set b h"><span></span><span>횟수</span><span>세트</span><span></span></div>` + ed.rows.map((r, i) => rw(i, `<div class="set b"><span class="hint num">${i + 1}</span><input class="in num" inputmode="numeric" data-r="${i}" data-k="r" value="${esc(r.r)}" aria-label="${i + 1}번째 횟수"><input class="in num" inputmode="numeric" data-r="${i}" data-k="n" value="${esc(r.n)}" aria-label="${i + 1}번째 세트 수"><button class="x" type="button" data-a="rm" data-i="${i}" aria-label="${i + 1}번째 줄 삭제">✕</button></div>` + steps(r, i, "b") + dots(r, i))).join("");
+  return `<div class="set h"><span></span><span>무게</span><span>횟수</span><span>세트</span><span></span></div>` + ed.rows.map((r, i) => { const t = kindOfRow(r); return rw(i, `<div class="set"><span class="hint num">${i + 1}</span>${t === "w" ? `<div class="wu"><input class="in num" inputmode="decimal" data-r="${i}" data-k="w" value="${esc(r.l || r.wl || r.w)}" aria-label="${i + 1}번째 무게"><button type="button" data-a="unit" data-i="${i}" aria-label="단위 바꾸기, 현재 ${r.l || r.u}${r.each ? "씩" : ""}">${r.l ? "–" : r.u + (r.each ? "씩" : "")}</button></div>` : `<span class="hint" style="text-align:center">${t === "t" ? "버티기(초)" : "맨몸"}</span>`}
+    ${t === "t" ? `<input class="in num" inputmode="numeric" data-r="${i}" data-k="sec" value="${rowSec(r) || ""}" aria-label="${i + 1}번째 초">` : `<input class="in num" inputmode="numeric" data-r="${i}" data-k="r" value="${esc(r.r)}" aria-label="${i + 1}번째 횟수">`}<input class="in num" inputmode="numeric" data-r="${i}" data-k="n" value="${esc(r.n)}" aria-label="${i + 1}번째 세트 수"><button class="x" type="button" data-a="rm" data-i="${i}" aria-label="${i + 1}번째 줄 삭제">✕</button></div>` + steps(r, i, t) + dots(r, i)); }).join("");
 }
 function sugHtml(){
   const q = ed.q.trim();
@@ -1034,8 +1066,8 @@ function drawSS(){
   live();
 }
 function ssRows(){
-  return ed.rows.map((r, i) => `<div class="seg"><div class="between" style="align-items:center"><span class="hint num" style="margin:0">${i + 1}번째 줄</span><div class="tm" style="flex:none"><input class="in num" inputmode="numeric" data-r="${i}" data-k="n" value="${esc(r.n)}" aria-label="${i + 1}번째 줄 세트 수"><span>세트</span><button class="x" data-a="rm" data-i="${i}" aria-label="${i + 1}번째 줄 삭제">✕</button></div></div>
-    ${ed.parts.map((q, k) => { const c = r.p[k], nm = esc(exById(q.ex).name), at = `data-r="${i}" data-p="${k}"`; return `<div><b style="font-size:.92rem">${nm}</b><div class="sspart">${c.t != null ? `<span class="hint" style="align-self:center;text-align:center">버티기 (초)</span><input class="in num" inputmode="numeric" ${at} data-k="sec" value="${rowSec(c) || ""}" placeholder="초" aria-label="${nm} 초">` : (c.w === undefined && !c.l ? `<span class="hint" style="align-self:center;text-align:center">맨몸</span>` : `<div class="wu"><input class="in num" inputmode="decimal" ${at} data-k="w" value="${esc(c.l || c.wl || c.w)}" placeholder="무게" aria-label="${nm} 무게"><button type="button" data-a="unit" data-i="${i}" data-p="${k}" aria-label="${nm} 단위 바꾸기">${c.l ? "–" : c.u + (c.each ? "씩" : "")}</button></div>`) + `<input class="in num" inputmode="numeric" ${at} data-k="r" value="${esc(c.r)}" placeholder="횟수" aria-label="${nm} 횟수">`}</div></div>`; }).join("")}</div>`).join("");
+  return ed.rows.map((r, i) => `<div class="seg rw ${i === actRow() ? "act" : ""}" data-rw="${i}"><div class="between" style="align-items:center"><span class="hint num" style="margin:0">${i + 1}번째 줄</span><div class="tm" style="flex:none"><input class="in num" inputmode="numeric" data-r="${i}" data-k="n" value="${esc(r.n)}" aria-label="${i + 1}번째 줄 세트 수"><span>세트</span><button class="x" data-a="rm" data-i="${i}" aria-label="${i + 1}번째 줄 삭제">✕</button></div></div>
+    ${ed.parts.map((q, k) => { const c = r.p[k], nm = esc(exById(q.ex).name), at = `data-r="${i}" data-p="${k}"`; return `<div><b style="font-size:.92rem">${nm}</b><div class="sspart">${c.t != null ? `<span class="hint" style="align-self:center;text-align:center">버티기 (초)</span><input class="in num" inputmode="numeric" ${at} data-k="sec" value="${rowSec(c) || ""}" placeholder="초" aria-label="${nm} 초">` : (c.w === undefined && !c.l ? `<span class="hint" style="align-self:center;text-align:center">맨몸</span>` : `<div class="wu"><input class="in num" inputmode="decimal" ${at} data-k="w" value="${esc(c.l || c.wl || c.w)}" placeholder="무게" aria-label="${nm} 무게"><button type="button" data-a="unit" data-i="${i}" data-p="${k}" aria-label="${nm} 단위 바꾸기">${c.l ? "–" : c.u + (c.each ? "씩" : "")}</button></div>`) + `<input class="in num" inputmode="numeric" ${at} data-k="r" value="${esc(c.r)}" placeholder="횟수" aria-label="${nm} 횟수">`}</div>${c.t != null ? "" : `<div class="stp p">${c.w === undefined && !c.l ? "<span></span>" : pm(i, "w", wStep(c), k, nm + " 무게")}${pm(i, "r", 1, k, nm + " 횟수")}</div>`}</div>`; }).join("")}${dots(r, i)}</div>`).join("");
 }
 const partRows = k => ed.rows.map(r => ({...r.p[k], n: r.n}));
 function ssLive(){ return ed.parts.map((q, k) => { const {out} = cleanRows(partRows(k), q.ex), {hit, e} = prevInfo(q), v = isAst(e) ? 0 : vol(out, q.m), d = hit && out.length ? deltaHtml(out, hit.item.sets, q.m, hit.item.m, e) : ""; return v || d ? `<div>${esc(e.name)} ${[v ? "볼륨 " + cm(v) + "kg" : "", d].filter(Boolean).join(" · ")}</div>` : ""; }).join(""); }
@@ -1049,15 +1081,36 @@ function drawEd(){
   if (!ed.ex) { openDlg(head("종목 추가") + `<label class="fld">어떤 운동을 했나요?<input class="in" id="q" autocomplete="off" value="${esc(ed.q)}" placeholder="종목 이름, 줄임말, 초성" maxlength="40"></label><div id="sug">${sugHtml()}</div>`); return; }
   const e = exById(ed.ex); if (!ed.rows.length) ed.rows.push(newRow());
   const ms = [...new Set(hist(ed.ex).map(x => x.item.m).filter(Boolean))];
-  openDlg(head(esc(e.name)) + `<div class="row"><span class="tag" style="margin:0">${e.part} · ${KINDS[e.kind]}</span>${ed.id ? "" : `<button class="btn sm" data-a="repick">종목 바꾸기</button>${e.kind === "cardio" ? "" : `<button class="btn sm" data-a="mkss">슈퍼세트로 묶기</button>`}`}</div>
-    ${e.kind === "cardio" || e.kind === "body" && !ed.m ? "" : `<label class="fld" style="margin-top:10px">머신 이름·회사 (몰라도 돼요)<input class="in" id="mach" value="${esc(ed.m)}" placeholder="${e.kind === "machine" ? (ed.gym ? "비우면 ‘" + esc(ed.gym) + "’ 기록과 비교" : "예: 해머, 창가 쪽 파란 머신") : "프리웨이트면 비워 두세요"}" maxlength="30"></label>${ms.length ? `<div class="chips">${ms.map(m => `<button class="chip" data-a="mach" data-m="${esc(m)}" aria-pressed="${norm(m) === norm(ed.m)}">${esc(m)}</button>`).join("")}</div>` : ""}`}
-    <div id="prev">${prevHtml()}</div><section class="card"><h2>${cur === today() ? "오늘" : fmtD(cur)} 기록</h2><div id="rows">${rowsHtml()}</div><div id="live" class="num" style="min-height:1.5em"></div>
+  openDlg(head(esc(e.name)) + `<div class="row"><span class="tag" style="margin:0">${e.part} · ${KINDS[e.kind]}</span>${ed.id ? "" : `<button class="btn sm" data-a="repick">종목 변경</button>${e.kind === "cardio" ? "" : `<button class="btn sm" data-a="mkss">슈퍼세트</button>`}`}</div>
+    <div id="quickp">${quickPrev()}</div><section class="card"><h2>${cur === today() ? "오늘" : fmtD(cur)} 기록</h2><div id="rows">${rowsHtml()}</div><div id="live" class="num" style="min-height:1.5em"></div>
     <div class="row"><button class="btn sm" data-a="addrow">+ ${e.kind === "cardio" ? "구간 (인터벌)" : ed.rows[0].t != null ? "세트" : "줄"} 추가</button>${e.kind === "cardio" ? "" : [["w", "무게"], ["b", "횟수만"], ["t", "버티기 시간"]].filter(m => m[0] !== kindOfRow(ed.rows[0])).map(m => `<button class="btn sm" data-a="mode" data-m="${m[0]}">${m[1]}로 바꾸기</button>`.replace("횟수만로", "횟수만으").replace("으 바꾸기", "으로 바꾸기").replace("시간로", "시간으로")).join("")}</div>
     ${e.kind === "cardio" ? "" : `<label class="fld" style="margin-top:12px">메모장처럼 입력하기<span class="row" style="flex-wrap:nowrap"><input class="in" id="quick" placeholder="${ed.rows[0].t != null ? "40초*2" : e.kind === "body" ? "맨몸*20*3" : "73kg*12*3"}" autocomplete="off"><button class="btn sm" style="flex:none" data-a="quick">넣기</button></span></label>`}</section>
+    ${e.kind === "cardio" || e.kind === "body" && !ed.m ? "" : `<label class="fld" style="margin-top:10px">머신 이름·회사 (몰라도 돼요)<input class="in" id="mach" value="${esc(ed.m)}" placeholder="${e.kind === "machine" ? (ed.gym ? "비우면 ‘" + esc(ed.gym) + "’ 기록과 비교" : "예: 해머, 창가 쪽 파란 머신") : "프리웨이트면 비워 두세요"}" maxlength="30"></label>${ms.length ? `<div class="chips">${ms.map(m => `<button class="chip" data-a="mach" data-m="${esc(m)}" aria-pressed="${norm(m) === norm(ed.m)}">${esc(m)}</button>`).join("")}</div>` : ""}`}
+    <div id="prev">${prevHtml()}</div>
     <label class="fld" style="margin-bottom:14px">메모<input class="in" id="inote" value="${esc(ed.note)}" placeholder="예: 왜케 무거웠지" maxlength="200"></label>
     <div class="dfoot"><button class="btn primary" data-a="saveitem">저장</button>${ed.id ? `<button class="btn danger" data-a="delitem">삭제</button>` : ""}</div>`);
   live();
 }
+/* ---------- draft: whatever is typed survives a reload or the phone closing the app ---------- */
+const DRAFT = KEY + ":draft";
+function saveDraft(){ if (!ed) return; try { if (ed.dirty && (ed.ex || ed.ss)) localStorage.setItem(DRAFT, JSON.stringify({cur, ed})); else localStorage.removeItem(DRAFT); } catch(e){} }
+function restoreDraft(){ let d; try { d = JSON.parse(localStorage.getItem(DRAFT)); } catch(e){} if (!d || !d.ed || loadBroken) return;
+  const parts = d.ed.ss ? d.ed.parts : [d.ed]; if (!Array.isArray(parts) || !parts.every(q => exById(q.ex)) || !Array.isArray(d.ed.rows) || !/^\d{4}-\d\d-\d\d$/.test(d.cur)) { localStorage.removeItem(DRAFT); return; }
+  cur = d.cur; const l = logOf(cur); parts.forEach(q => { if (q.id && !(l && l.items.some(i => i.id === q.id))) q.id = null; }); if (d.ed.sw && Date.now() - d.ed.sw > 36e5) d.ed.sw = 0;
+  ed = d.ed; render(); if (ed.ss) drawSS(); else drawEd(); toast("쓰던 기록을 이어서 열었어요"); }
+/* ---------- rest timer ---------- */
+const RKEY = KEY + ":rest", RSEC = KEY + ":restSec"; let rest = null, beepCtx = null; try { rest = JSON.parse(localStorage.getItem(RKEY)); } catch(e){}
+const restSec = () => { let v = null; try { v = localStorage.getItem(RSEC); } catch(e){} return v == null ? 90 : Math.max(0, Math.min(600, +v || 0)); };
+function setRest(x){ rest = x; try { if (x) localStorage.setItem(RKEY, JSON.stringify(x)); else localStorage.removeItem(RKEY); } catch(e){} restTick(); }
+function startRest(){ const s = restSec(); if (!s) return; try { beepCtx = beepCtx || new (window.AudioContext || window.webkitAudioContext)(); beepCtx.resume(); } catch(e){} setRest({end: Date.now() + s * 1e3}); }
+function beep(){ try { navigator.vibrate && navigator.vibrate([200, 100, 200]); [0, .18, .36].forEach((t, i) => { const o = beepCtx.createOscillator(), g = beepCtx.createGain(); o.type = "square"; o.frequency.value = [660, 660, 990][i]; g.gain.value = .06; o.connect(g).connect(beepCtx.destination); o.start(beepCtx.currentTime + t); o.stop(beepCtx.currentTime + t + .12); }); } catch(e){} }
+function restTick(){ const el = $("rest"), left = rest ? Math.ceil((rest.end - Date.now()) / 1e3) : -99, home = dlg.open ? dlg : document.body; if (rest && left < -10) { rest = null; try { localStorage.removeItem(RKEY); } catch(e){} }
+  $("dbody").classList.toggle("resting", !!rest); el.hidden = !rest; if (!rest) { el.dataset.m = ""; return; } if (el.parentNode !== home) home.appendChild(el);
+  const m = left > 0 ? "run" : "over"; if (el.dataset.m !== m) { el.dataset.m = m; el.classList.toggle("over", m === "over"); el.innerHTML = `<b role="timer"></b>${m === "run" ? `<button class="btn sm" data-a="rest" data-d="-15" aria-label="휴식 15초 줄이기">−15</button><button class="btn sm" data-a="rest" data-d="15" aria-label="휴식 15초 늘리기">+15</button>` : ""}<button class="btn sm" data-a="rest" data-d="0">${m === "run" ? "끝" : "닫기"}</button>`; if (m === "over" && !rest.rang) { rest.rang = 1; if (left > -3) beep(); } }
+  el.firstChild.textContent = m === "run" ? "휴식 " + Math.floor(left / 60) + ":" + p2(left % 60) : "휴식 끝! 다음 세트"; }
+setInterval(restTick, 250);
+const unticked = () => { const t = ed.rows.reduce((a, x) => a + doneN(x), 0), n = ed.rows.reduce((a, x) => a + Math.round(num(x.n) || 0), 0); return t && t < n ? n - t : 0; };
+const okTicks = () => { const k = unticked(); return !k || confirm(`체크하지 않은 세트가 ${k}개 있어요. 적은 대로 모두 저장할까요?`); };
 /* rows -> clean sets; untouched blank rows are skipped, half-filled rows are reported */
 const readRows = () => cleanRows(ed.rows, ed.ex);
 function cleanRows(rows, ex){
@@ -1250,6 +1303,9 @@ async function copy(t, msg){ try { await navigator.clipboard.writeText(t); toast
 /* ---------- events ---------- */
 const redraw = () => { ed.dirty = true; $("rows").innerHTML = ed.ss ? ssRows() : rowsHtml(); live(); };
 const A = {
+  done: d => { const x = ed.rows[+d.i], k = +d.k + 1, was = doneN(x); x.done = was === k ? k - 1 : k; ed.act = null; redraw(); if (x.done > was) startRest(); },
+  step: d => { const i = +d.i, k = d.k, x = k === "n" ? ed.rows[i] : rowOf(d); let v = num(x[k]) || 0; if (k === "w" && (x.l || x.wl)) { v = x.l ? barKg(x, d.p != null ? ed.parts[+d.p].m : ed.m) || 0 : v; delete x.l; delete x.wl; if (!x.u) x.u = "kg"; } v = Math.round((v + +d.v) * 100) / 100; x[k] = Math.max(k === "w" ? 0 : 1, v); if (k === "w" && !x[k]) x[k] = ""; ed.act = i; redraw(); },
+  rest: d => { if (!+d.d) { setRest(null); return; } if (!rest) return; const s = Math.max(15, Math.min(600, (restSec() || 90) + +d.d)); lsPut(RSEC, s); setRest({end: Math.max(Date.now() + 1e3, rest.end + +d.d * 1e3)}); },
   tab: d => { bodyD = null; tab = d.k; render(); scrollTo(0, 0); }, day: d => { cur = addDays(cur, +d.n); render(); }, more: () => { shown += 20; render(); },
   calm: d => { calM = addM(calM, +d.n); calD = null; render(); }, calnow: () => { calM = today().slice(0, 7); calD = null; render(); }, calday: d => { calD = calD === d.date ? null : d.date; render(); if (calD) { const f = document.querySelector(`.cd[data-date="${calD}"]`); if (f) f.focus({preventScroll: true}); $("calday").scrollIntoView({block: "nearest"}); } }, bodyat: d => { bodyD = d.date; tab = "body"; render(); scrollTo(0, 0); },
   game: () => { gameN = 12; openGame(); }, gamemore: () => { const y = dlg.scrollTop; gameN += 24; openGame(); dlg.scrollTop = y; }, sex: d => { db.hero = d.k; save(); if ($("nick")) document.querySelectorAll("#dbody .pickh button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === d.k)); else if (dlg.open) openGame(); else render(); },
@@ -1269,7 +1325,7 @@ const A = {
   savess: () => {
     const sets = ed.parts.map(() => []); let bad = 0;
     ed.rows.forEach(r => { const c = ed.parts.map((q, k) => cleanRows([{...r.p[k], n: r.n}], q.ex)); if (c.every(x => !x.out.length && !x.bad)) return; if (c.some(x => x.bad || x.out.length !== 1)) { bad++; return; } c.forEach((x, k) => sets[k].push(x.out[0])); });
-    if (bad) { toast("비어 있거나 잘못된 칸이 있어요. 줄마다 모든 종목을 입력해 주세요", 4000); return; } if (!sets[0].length) { toast("세트를 한 줄 이상 입력해 주세요"); return; }
+    if (bad) { toast("비어 있거나 잘못된 칸이 있어요. 줄마다 모든 종목을 입력해 주세요", 4000); return; } if (!sets[0].length) { toast("세트를 한 줄 이상 입력해 주세요"); return; } if (!okTicks()) return;
     const l = ensureLog(); let at = l.items.length; ed.parts.forEach((q, k) => { const o = {ex: q.ex, m: q.m.trim(), note: q.note.trim(), sets: sets[k], ss: ed.ss}, i = q.id && l.items.find(x => x.id === q.id); if (i) Object.assign(i, o); else l.items.splice(at++, 0, Object.assign({id: uid()}, o)); });
     if (!save()) return; ed.dirty = false; closeDlg(); toast("슈퍼세트를 저장했어요"); },
   delss: () => { if (!confirm("슈퍼세트로 묶인 종목 기록을 모두 삭제할까요?")) return; const l = logOf(cur), ids = ed.parts.map(q => q.id); l.items = l.items.filter(i => !ids.includes(i.id)); if (!l.items.length && !l.note && !l.title) db.logs = db.logs.filter(x => x !== l); save(); ed.dirty = false; closeDlg(); },
@@ -1280,7 +1336,7 @@ const A = {
   sw: () => { if (!ed.sw) { ed.sw = Date.now(); redraw(); return; } const t = Math.max(1, Math.round((Date.now() - ed.sw) / 1000)); ed.sw = 0; let r = ed.rows.find(x => !rowSec(x)); if (!r) ed.rows.push(r = blankHold()); r.mm = Math.floor(t / 60) || ""; r.ss = t % 60; redraw(); toast(dur(t) + " 기록했어요"); },
   quick: () => { const v = $("quick").value.trim(), s = v && parseSets(v); if (!s) { toast("‘73kg*12*3’, ‘50kg*12*1/20*1’, ‘30초’처럼 적어 주세요"); return; } if (!readRows().out.length) ed.rows = []; ed.rows.push(...s.map(toRow)); ed.dirty = true; $("rows").innerHTML = rowsHtml(); $("quick").value = ""; live(); },
   saveitem: () => { const {out, bad} = readRows(); if (bad) { toast("숫자가 빠졌거나 잘못된 칸이 있어요"); return; } if (!out.length) { toast("세트를 한 줄 이상 입력해 주세요"); return; }
-    if (ed.sw) { toast("스톱워치를 먼저 멈춰 주세요"); return; }
+    if (ed.sw) { toast("스톱워치를 먼저 멈춰 주세요"); return; } if (!okTicks()) return;
     const l = ensureLog(), o = {ex: ed.ex, m: ed.m.trim(), note: ed.note.trim(), sets: out}, h = hist(ed.ex, cur, ed.id).filter(x => same(x.key, vkey(o, l, exById(ed.ex)))), e = exById(ed.ex), ast = isAst(e), ws = h.map(x => top1For(x.item.sets, e)).filter(Boolean).map(kgOf), b = ws.length ? (ast ? Math.min(...ws) : Math.max(...ws)) : 0, t = top1For(out, e);
     if (ed.id) Object.assign(l.items.find(i => i.id === ed.id), o); else l.items.push(Object.assign({id: uid()}, o));
     if (!save()) return; ed.dirty = false; closeDlg(); toast(b && t && (ast ? kgOf(t) < b - .05 : kgOf(t) > b + .05) ? (ast ? "🎉 보조를 가장 많이 줄였어요! " : "🎉 최고 무게 갱신! ") + wt(t) : "저장했어요"); },
@@ -1294,19 +1350,22 @@ const A = {
   delbody: d => { if (!confirm(fmtD(d.date) + " 측정을 삭제할까요?")) return; db.body = db.body.filter(b => b.date !== d.date); save(); render(); }
 };
 Object.assign(A, FA);
-document.addEventListener("click", ev => { const b = ev.target.closest("[data-a]"); if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset); });
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-a]"); if (b && A[b.dataset.a]) { A[b.dataset.a](b.dataset); saveDraft(); } });
+document.addEventListener("focusin", ev => { const w = ed && ev.target.closest && ev.target.matches("input") && ev.target.closest("[data-rw]"); if (!w || w.classList.contains("act")) return; ed.act = +w.dataset.rw; document.querySelectorAll("[data-rw]").forEach(x => x.classList.toggle("act", x === w)); });
 document.addEventListener("input", ev => { const t = ev.target;
   if (t.id === "q") { ed.q = t.value; $("sug").innerHTML = sugHtml(); }
   else if (t.id === "exq") { exQ = t.value; $("exlist").innerHTML = exList(); }
-  else if (t.id === "mach") { ed.m = t.value; ed.dirty = true; $("prev").innerHTML = prevHtml(); live(); }
+  else if (t.id === "mach") { ed.m = t.value; ed.dirty = true; $("prev").innerHTML = prevHtml(); $("quickp").innerHTML = quickPrev(); live(); }
   else if (t.id === "inote") { ed.note = t.value; ed.dirty = true; }
   else if (t.dataset.pm != null) { ed.parts[+t.dataset.pm].m = t.value; ed.dirty = true; $("prev").innerHTML = ed.parts.map((q, i) => prevHtml(q, i)).join(""); live(); }
   else if (t.dataset.pn != null) { ed.parts[+t.dataset.pn].note = t.value; ed.dirty = true; }
-  else if (t.dataset.r != null) { const r = rowOf(t.dataset); r[t.dataset.k] = t.value; if (t.dataset.k === "w") { delete r.wl; delete r.l; if (!r.u) r.u = "kg"; } if (t.dataset.k === "sec") { r.mm = ""; r.ss = t.value; delete r.sec; } ed.dirty = true; live(); } });
+  else if (t.dataset.r != null) { const r = rowOf(t.dataset); r[t.dataset.k] = t.value; if (t.dataset.k === "w") { delete r.wl; delete r.l; if (!r.u) r.u = "kg"; } if (t.dataset.k === "sec") { r.mm = ""; r.ss = t.value; delete r.sec; } if (t.dataset.k === "n") { const o = document.querySelector(`[data-dots="${t.dataset.r}"]`); if (o) o.innerHTML = dotsIn(ed.rows[+t.dataset.r], +t.dataset.r); } ed.dirty = true; live(); }
+  saveDraft(); });
 document.addEventListener("change", ev => { const t = ev.target, c = t.dataset.c;
   if (t.dataset.calm != null) { if (t.value) { calM = t.value; calD = null; render(); } }
   else if (c === "date") { if (t.value) { cur = t.value; render(); } }
   else if (c) { const v = t.value.trim(); if (c === "gym") { if (cur >= today() || !db.gym) db.gym = v; const l = logOf(cur); if (l) l.gym = v; } else if (v || logOf(cur)) ensureLog()[c] = v; save(); if (c === "gym") setTimeout(() => { if (!dlg.open && !document.activeElement.dataset.c) render(); }, 150); }
+  else if (t.dataset.rsec != null) { const v = num(t.value); if (v == null || v > 600) { toast("0~600 사이 숫자를 넣어 주세요"); t.value = restSec(); return; } lsPut(RSEC, Math.round(v)); toast("저장했어요"); }
   else if (t.dataset.bar) { const v = t.value.trim() ? num(t.value) : null; if (t.value.trim() && (v == null || v > 100)) { toast("0~100 사이 숫자를 넣어 주세요"); t.value = (db.bars || BAR0)[t.dataset.bar] ?? ""; return; } db.bars = Object.assign({...BAR0}, db.bars, {[t.dataset.bar]: v}); if (save()) toast("저장했어요"); }
   else if (t.dataset.map != null) imp.names[+t.dataset.map].to = t.value; else if (t.dataset.uq != null) imp.uq[+t.dataset.uq] = t.value; else if (t.dataset.par != null) imp.parens[+t.dataset.par].m = !!t.value; else if (t.id === "iskip") imp.skip = t.checked; });
 document.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.isComposing && ev.target.id === "quick") { ev.preventDefault(); A.quick(); } });
@@ -1316,7 +1375,7 @@ document.addEventListener("submit", ev => { ev.preventDefault(); if (ev.target.i
   putBody(o); if (save()) toast("저장했어요"); render(); });
 window.addEventListener("storage", ev => { if (ev.key === KEY) { loadBroken = false; load(); if (!dlg.open) render(); } });
 let tt; function toast(m, ms){ const el = $("toast"); (dlg.open ? dlg : document.body).appendChild(el); el.textContent = m; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, ms || 2600); }
-render(); checkHash(); window.addEventListener("hashchange", checkHash); syncRoom();
+render(); if (!ROOM_RE.test(location.hash.slice(1))) restoreDraft(); checkHash(); window.addEventListener("hashchange", checkHash); syncRoom();
 (async () => { try { persisted = navigator.storage && navigator.storage.persist ? (await navigator.storage.persisted()) || (await navigator.storage.persist()) : false; } catch(e){ persisted = false; } if (tab === "set") render(); })();
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("workout-sw.js", {scope: "./workout"}).catch(() => {});
 </script>
