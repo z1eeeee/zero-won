@@ -180,6 +180,7 @@ h2{width:fit-content;background:var(--lab);color:#fff!important;padding:3px 10px
 dialog .rest{bottom:calc(88px + env(safe-area-inset-bottom,0px))}.rest b{flex:1;font-size:1.05rem}.rest.over{background:var(--num)}
 .dlg.resting{padding-bottom:0}.dlg.resting::after{content:"";display:block}.resting .dfoot{padding-top:76px}
 .irow{display:flex;align-items:center;border-bottom:1px dashed var(--line)}.irow>:first-child{flex:1;min-width:0;border-bottom:0}.irow .x{flex:none;width:44px;height:44px}
+.opt{font-size:.74rem;border:1px solid var(--line);padding:0 5px;margin-left:2px}
 /* calendar */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px}
 .cal .w{text-align:center;font-size:.8rem;color:var(--muted)}
@@ -667,12 +668,13 @@ function vLog(){
     <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="ic" data-a="day" data-n="-1" aria-label="전날">‹</button>
       <label class="fld" style="text-align:center"><span style="font-family:var(--f-display);font-size:1.2rem;color:var(--ink)">${cur === today() ? "오늘 " : ""}${fmtD(cur)}</span><input class="in" type="date" data-c="date" value="${cur}" aria-label="날짜 선택"></label>
       <button class="ic" data-a="day" data-n="1" aria-label="다음 날">›</button></div>
-    <div class="grid2" style="margin-top:10px"><label class="fld">부위·제목<input class="in" data-c="title" value="${esc(l ? l.title : "")}" placeholder="${l && l.items.length ? esc(autoTitle(l)) : "예: 하체"}" maxlength="30"></label>
-      <label class="fld">헬스장<input class="in" data-c="gym" list="gyms" value="${esc(l ? l.gym : db.gym)}" placeholder="예: 회사 앞" maxlength="30"></label></div>
+    <div class="grid2" style="margin-top:10px"><label class="fld"><span>부위·제목 <span class="opt">선택</span></span><input class="in" data-c="title" value="${esc(l ? l.title : "")}" placeholder="${l && l.items.length ? esc(autoTitle(l)) : "예: 하체"}" maxlength="30"></label>
+      <label class="fld"><span>헬스장 <span class="opt">선택</span></span><input class="in" data-c="gym" list="gyms" value="${esc(gymFor(cur))}" placeholder="예: 회사 앞" maxlength="30"></label></div>
     <datalist id="gyms">${gyms.map(g => `<option value="${esc(g)}">`).join("")}</datalist>
     <div style="margin:8px 0">${l ? l.items.map(i => itemRow(l, i, "edit")).join("") : ""}</div>${l && l.items.length ? volCard(l) : ""}
     <div class="addbar"><button class="btn primary full" type="button" data-a="add">+ ${cur === today() ? "" : fmtD(cur) + "에 "}종목 추가</button></div>
-    <label class="fld" style="margin-top:12px">컨디션·메모<input class="in" data-c="note" value="${esc(l ? l.note : "")}" placeholder="예: 몸살, 잠 부족" maxlength="200"></label>
+    <label class="fld" style="margin-top:12px"><span>컨디션·메모 <span class="opt">선택</span></span><input class="in" data-c="note" value="${esc(l ? l.note : "")}" placeholder="예: 몸살, 잠 부족" maxlength="200"></label>
+    <button class="btn full" type="button" style="margin-top:12px" data-a="saveday">저장</button><p class="hint" style="margin-bottom:0">비워 둬도 돼요. <b>종목만 추가</b>하면 운동한 날로 기록돼요.</p>
     ${l && l.items.length ? `<div class="row" style="margin-top:12px"><button class="btn sm" data-a="copyday">메모로 복사</button><button class="btn sm danger" data-a="delday">이 날 기록 삭제</button></div>` : ""}
   </section>
   <h2 style="margin:20px 2px 10px">지난 기록</h2>
@@ -943,7 +945,7 @@ const head = t => `<header class="top"><h1 style="font-size:1.4rem">${t}</h1><bu
 function openEditor(item){
   const l = logOf(cur);
   ed = item ? {id: item.id, ex: item.ex, m: item.m || "", note: item.note || "", rows: item.sets.map(toRow), q: "", dirty: false} : {id: null, ex: null, m: "", note: "", rows: [], q: "", dirty: false};
-  ed.gym = l ? l.gym : db.gym; drawEd();
+  ed.gym = gymFor(cur); drawEd();
   if (!item) setTimeout(() => $("q") && $("q").focus(), 50);
 }
 const toRow = s => { const x = {...s}; if (isC(s)) { const t = Math.round((s.min || 0) * 60); x.mm = t ? Math.floor(t / 60) : ""; x.ss = t % 60 || ""; } else if (s.t != null) { x.mm = Math.floor(s.t / 60) || ""; x.ss = s.t % 60 || (s.t ? 0 : ""); } return x; };
@@ -1056,7 +1058,7 @@ function ssSug(q){
 }
 const cell = ex => { const e = exById(ex), h = hist(ex, cur)[0], s = h && h.item.sets[0]; if (e.kind === "body") return (s ? s.t != null : /플랭크|버티기|매달리기/.test(e.name)) ? blankHold() : {r: ""}; const k = h && h.item.sets.find(x => x.u); return {w: "", u: k ? k.u : "kg", r: ""}; };
 function openSS(parts, items){   /* parts: [{ex,m,id,note}] */
-  const l = logOf(cur); ed = {ss: (items && items[0].ss) || uid(), parts, gym: l ? l.gym : db.gym, dirty: false, q: "", rows: []};
+  const l = logOf(cur); ed = {ss: (items && items[0].ss) || uid(), parts, gym: gymFor(cur), dirty: false, q: "", rows: []};
   if (items) ed.rows = items[0].sets.map((s, k) => ({n: s.n, p: items.map(i => toRow(i.sets[k]))}));
   if (!ed.rows.length) ed.rows = [{n: 3, p: parts.map(x => cell(x.ex))}];
   drawSS();
@@ -1144,7 +1146,9 @@ function live(){ const el = $("live"); if (!el) return; if (ed.ss) { el.innerHTM
   if (min && km) { const p = Math.round(min / km * 60); pace = `페이스 ${Math.floor(p / 60)}분 ${p % 60}초/km · 평균 ${r1(km / min * 60)}km/h`; } else if (min && cs.every(s => s.kmh)) pace = `거리 약 ${r1(cs.reduce((a, s) => a + s.kmh * tot(s, "min") / 60, 0))}km`;
   if (cs.length > 1 || cs.some(s => s.n > 1)) pace = `합계 ${fmtMin(min)}` + (pace ? "<br>" + pace : "");
   el.innerHTML = [v ? "볼륨 " + cm(v) + "kg" : "", pace, d ? "지난번보다 " + d : ""].filter(Boolean).join("<br>"); }
-function ensureLog(){ let l = logOf(cur); if (!l) { l = {id: uid(), date: cur, title: "", gym: db.gym || "", note: "", items: []}; db.logs.push(l); } return l; }
+/* a day without its own gym starts from the last record before it */
+const gymFor = d => { const l = logOf(d); if (l) return l.gym || ""; const p = db.logs.filter(x => x.date < d && x.gym).sort((a, b) => a.date < b.date ? 1 : -1)[0]; return p ? p.gym : db.gym || ""; };
+function ensureLog(){ let l = logOf(cur); if (!l) { l = {id: uid(), date: cur, title: "", gym: gymFor(cur), note: "", items: []}; db.logs.push(l); } return l; }
 function choose(e){ const q = ed.q.trim(); /* remember the wording just typed, unless it is only a fragment of the name */
   if (q && strip(q).length >= 3 && !/[ㄱ-ㅎㅏ-ㅣ]/.test(q) && !namesOf(e).some(n => jamo(norm(n)).includes(jamo(norm(q))) || keyOf(n) === keyOf(q)) && !db.ex.some(x => x !== e && namesOf(x).some(n => keyOf(n) === keyOf(q)))) e.alias.push(q);
   ed.ex = e.id; ed.rows = []; ed.m = ""; const l = hist(e.id, cur)[0]; if (l && l.item.m && (!l.log.gym || strip(l.log.gym) === strip(ed.gym))) ed.m = l.item.m; save(); drawEd(); }
@@ -1321,6 +1325,7 @@ const A = {
   open: d => { tab = "log"; cur = d.date; render(); scrollTo(0, 0); }, add: () => openEditor(), edit: d => { const l = logOf(d.date), i = l.items.find(x => x.id === d.id), g = mates(l, i); if (g.length > 1 && lined(g)) openSS(g.map(x => ({ex: x.ex, m: x.m || "", id: x.id, note: x.note || ""})), g); else openEditor(i); }, close: () => { if (mayClose()) closeDlg(); },
   routine: d => { const src = logOf(d.date), l = ensureLog(), have = new Set(l.items.map(i => i.ex)); const g = {}; let n = 0; src.items.forEach(i => { if (!have.has(i.ex)) { l.items.push({id: uid(), ex: i.ex, m: i.m, note: "", sets: [], ...(i.ss ? {ss: g[i.ss] || (g[i.ss] = uid())} : {})}); n++; } }); if (!l.title) l.title = src.title; save(); render(); scrollTo(0, 0); toast(`${fmtD(cur)}에 종목 ${n}개를 불러왔어요`); },
   copyday: () => copy(memoOf(logOf(cur)), "메모 형식으로 복사했어요"), copyall: () => copy(db.logs.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(memoOf).join("\n\n"), "전체 기록을 복사했어요"),
+  saveday: () => { const v = k => document.querySelector(`[data-c="${k}"]`).value.trim(), l = ensureLog(); ["title", "gym", "note"].forEach(k => l[k] = v(k)); if (cur >= today() || !db.gym) db.gym = l.gym; if (save()) toast(l.items.length ? "저장했어요" : "저장했어요. 이제 종목을 추가해 보세요"); render(); },
   rmitem: d => { const l = logOf(d.date), i = l && l.items.find(x => x.id === d.id); if (!i) return; if (!confirm(`${fmtD(l.date)} ${(exById(i.ex) || {}).name || "종목"} 기록만 지울까요?${i.sets.length ? "\n" + fmtSets(i.sets) : ""}`)) return;
     l.items = l.items.filter(x => x !== i); if (!l.items.length && !l.note && !l.title) db.logs = db.logs.filter(x => x !== l); if (save()) toast("지웠어요"); render(); },
   delday: () => { if (!confirm(fmtD(cur) + " 기록을 모두 삭제할까요?")) return; db.logs = db.logs.filter(l => l.date !== cur); save(); render(); },
@@ -1331,7 +1336,7 @@ const A = {
   mkss: () => { ed.q = exById(ed.ex).name + " & "; ed.ex = null; ed.rows = []; drawEd(); const q = $("q"); q.focus(); q.setSelectionRange(99, 99); },
   pickss: d => { const seg = ed.q.split(JOIN), last = seg.pop().trim(), mk = x => { const e = resolve(x); if (e) return keep(e); const g = guessKind(x); return makeEx(x, g.kind, g.part); };
     const es = seg.filter(Boolean).map(mk); es.push(d.id ? exById(d.id) : d.seed ? keep(SEED.find(x => x.name === d.seed)) : mk(last)); const u = [...new Set(es)]; if (u.length < 2) { toast("서로 다른 종목을 골라 주세요"); return; } if (u.some(e => e.kind === "cardio")) { toast("유산소는 따로 기록해 주세요"); return; } save();
-    openSS(u.map(e => { const h = hist(e.id, cur)[0]; return {ex: e.id, m: h && h.item.m && (!h.log.gym || strip(h.log.gym) === strip((logOf(cur) || db).gym)) ? h.item.m : "", id: null, note: ""}; })); },
+    openSS(u.map(e => { const h = hist(e.id, cur)[0]; return {ex: e.id, m: h && h.item.m && (!h.log.gym || strip(h.log.gym) === strip(gymFor(cur))) ? h.item.m : "", id: null, note: ""}; })); },
   fillpair: () => { const lp = lastPair(); ed.rows = lp.items[0].sets.map((s, k) => ({n: s.n, p: lp.items.map(i => toRow(i.sets[k]))})); redraw(); },
   savess: () => {
     const sets = ed.parts.map(() => []); let bad = 0;
@@ -1375,7 +1380,7 @@ document.addEventListener("input", ev => { const t = ev.target;
 document.addEventListener("change", ev => { const t = ev.target, c = t.dataset.c;
   if (t.dataset.calm != null) { if (t.value) { calM = t.value; calD = null; render(); } }
   else if (c === "date") { if (t.value) { cur = t.value; render(); } }
-  else if (c) { const v = t.value.trim(); if (c === "gym") { if (cur >= today() || !db.gym) db.gym = v; const l = logOf(cur); if (l) l.gym = v; } else if (v || logOf(cur)) ensureLog()[c] = v; save(); if (c === "gym") setTimeout(() => { if (!dlg.open && !document.activeElement.dataset.c) render(); }, 150); }
+  else if (c) { const v = t.value.trim(); if (c === "gym") { if (cur >= today() || !db.gym) db.gym = v; if (logOf(cur) || v !== gymFor(cur)) ensureLog().gym = v; } else if (v || logOf(cur)) ensureLog()[c] = v; save(); if (c === "gym") setTimeout(() => { if (!dlg.open && !document.activeElement.dataset.c && document.activeElement.dataset.a !== "saveday") render(); }, 150); }
   else if (t.dataset.rsec != null) { const v = num(t.value); if (v == null || v > 600) { toast("0~600 사이 숫자를 넣어 주세요"); t.value = restSec(); return; } lsPut(RSEC, Math.round(v)); toast("저장했어요"); }
   else if (t.dataset.bar) { const v = t.value.trim() ? num(t.value) : null; if (t.value.trim() && (v == null || v > 100)) { toast("0~100 사이 숫자를 넣어 주세요"); t.value = (db.bars || BAR0)[t.dataset.bar] ?? ""; return; } db.bars = Object.assign({...BAR0}, db.bars, {[t.dataset.bar]: v}); if (save()) toast("저장했어요"); }
   else if (t.dataset.map != null) imp.names[+t.dataset.map].to = t.value; else if (t.dataset.uq != null) imp.uq[+t.dataset.uq] = t.value; else if (t.dataset.par != null) imp.parens[+t.dataset.par].m = !!t.value; else if (t.id === "iskip") imp.skip = t.checked; });
