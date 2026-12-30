@@ -711,12 +711,12 @@ const figs = {};
 function figure(key, t, up, bells){
   const W = 112, H = 126, B = new Uint32Array(W * H), c = CH[charOf(key)], girl = c.b === "f", pet = !!c.fur, mix = (a, b) => a + (b - a) * t;
   const rgb = h => { const v = parseInt(h.slice(1), 16); return (255 << 24 | (v & 255) << 16 | (v >> 8 & 255) << 8 | v >> 16) >>> 0; };
-  const INK = rgb("#1A1424"), SK = pet ? c.fur : ["#FFDCC2", "#F0B391", "#FFEBDA"], BLK = ["#25252F", "#14141B", "#45455A"], LINE = rgb(pet ? c.fur[1] : "#CF8A68");
+  const INK = rgb("#2B1B2D"), SK = pet ? c.fur : ["#FFE4D1", "#F6C2A6", "#FFF3EA"], BLK = ["#25252F", "#14141B", "#45455A"], LINE = rgb(pet ? c.fur[1] : "#DD9C7E");
   const dot = (x, y, col) => { x = Math.floor(x) + 56; y = Math.floor(y); if (x >= 0 && x < W && y >= 0 && y < H) B[y * W + x] = typeof col === "string" ? rgb(col) : col; };
   /* one part: fill, shade on the right and below, light on the upper left, ink round it */
   const part = (x0, y0, x1, y1, f, [a, d, h], o = {}) => { x0 = Math.floor(x0) - 2; y0 = Math.floor(y0) - 2; const w = Math.ceil(x1) + 3 - x0, g = Math.ceil(y1) + 3 - y0, M = new Uint8Array(w * g), A = rgb(a), D = rgb(d), L = rgb(h), at = (x, y) => x >= 0 && y >= 0 && x < w && y < g && M[y * w + x], s = o.sh == null ? 2 : o.sh;
     for (let y = 0; y < g; y++) for (let x = 0; x < w; x++) M[y * w + x] = f(x + x0 + .5, y + y0 + .5) ? 1 : 0;
-    for (let y = 0; y < g; y++) for (let x = 0; x < w; x++) if (at(x, y)) dot(x + x0, y + y0, s && (!at(x + s, y) || !at(x + s - 1, y + s)) ? D : o.hl && !at(x - 2, y - 2) && at(x - 1, y - 1) ? L : A); else if (!o.no && (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) dot(x + x0, y + y0, INK); };
+    for (let y = 0; y < g; y++) for (let x = 0; x < w; x++) if (at(x, y)) dot(x + x0, y + y0, s && (!at(x + s, y) || !at(x + s - 1, y + s)) ? D : o.hl && !at(x - 2, y - 2) && at(x - 1, y - 1) ? L : A); else if (!o.no && !(y + y0 > o.cut) && (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) dot(x + x0, y + y0, INK); };
   const ell = (cx, cy, rx, ry, p = 2) => (x, y) => Math.pow(Math.abs(x - cx) / rx, p) + Math.pow(Math.abs(y - cy) / ry, p) < 1;
   const cap = (ax, ay, ar, bx, by, br) => (x, y) => { const dx = bx - ax, dy = by - ay, k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * k, y - ay - dy * k) < ar + (br - ar) * k; };
   const any = (...f) => (x, y) => f.some(g => g(x, y));
@@ -730,65 +730,69 @@ function figure(key, t, up, bells){
   if (key === "c") part(8, 70, 54, 118, any(cap(8, 100, 3.5, 34, 104, 3.5), cap(34, 104, 3.5, 42, 88 + (up ? 0 : 3), 3.5)), SK);
 
   /* legs and shoes */
-  const legX = girl ? mix(10.8, 7.5) : mix(10.8, 8), foot = legX + (girl ? mix(0, 2.5) : mix(0, 4)), lr = girl ? [mix(11.8, 6.4), mix(8, 3.7)] : [mix(11, 7.2), mix(7.6, 4.3)];
+  const legX = girl ? mix(9, 6.8) : mix(9.2, 7.4), foot = legX + (girl ? mix(0, 2.5) : mix(0, 4)), lr = girl ? [mix(9.6, 5.9), mix(6.4, 3.5)] : [mix(9.6, 6.4), mix(6.6, 4.1)];
   [-1, 1].forEach(q => { const L = cap(q * legX, 95, lr[0], q * foot, 117, lr[1]); part(-30, 86, 30, 122, L, SK);
     part(-30, 86, 30, 122, (x, y) => L(x, y) && y < (girl && !pet ? 115 : 106), BLK, {no: 1});
     if (girl && !pet) for (let y = 97; y < 113; y++) dot(q * (legX + (foot - legX) * (y - 95) / 22) - 1.5, y, BLK[2]);
-    if (!pet) part(-34, 114, 34, 126, (x, y) => ell(q * (foot + 1.5), 121, 7.5, 5.2, 2.4)(x, y) && y < 124, ["#FFFFFF", "#BFC3DA", "#FFFFFF"]);
+    if (!pet) part(-34, 114, 34, 126, (x, y) => ell(q * (foot + 1.2), 120.5, 6.6, 5, 2.3)(x, y) && y < 124, ["#FFFFFF", "#BFC3DA", "#FFFFFF"]);
     else part(-34, 114, 34, 126, (x, y) => ell(q * (foot + 1), 121, 7, 5, 2.2)(x, y) && y < 124, SK); });
 
   /* torso and arms */
-  const T = girl ? [[62, 10, 9], [68, 15.5, 12.4], [74, 19.5, 12.4], [83, 24, 8.2], [91, 23, 12.5], [97, 20, 11.5]] : [[62, 11, 12], [67, 16.5, 19], [74, 21, 19], [84, 26, 11.4], [91, 24, 10.4], [97, 19.5, 10.4]];
-  const body = (x, y) => y > 61 + dy && y < 97 && Math.abs(x) < curve(T, y - (y < 92 ? dy : 0)), sh = curve(T, 68) - 2;
-  const ar = girl ? [mix(6.2, 3.9), mix(5, 3.2)] : [mix(6.6, 6.6), mix(5.4, 4.8)], fist = girl ? 4.2 : mix(5, 5.8), arms = [];
-  [-1, 1].forEach(q => { const on = flex === 2 || flex === 1 && q > 0 || bells && q > 0 && flex < 2, S = [q * sh, 69 + dy], out = curve(T, 83);
-    if (on) { const e = (girl ? 27 : mix(28, 37)) + (bells ? 6 : 0), E = [q * e, (girl ? 72 : 70) + dy], F = [q * (e + (girl ? 5 : -1)), (girl ? 53 : mix(56, 47)) + dy + (up ? -1 : 0)], g = [cap(...S, ar[0], ...E, ar[0] - .6), cap(...E, ar[0] - .8, ...F, ar[1]), ell(...F, fist, fist)]; if (!girl && flex) g.push(ell(q * (e - 12), 63.5 + dy, 7.5, 7 + (up ? 1.2 : 0))); arms.push({q, on, f: any(...g), F}); }
-    else if (girl || t >= .4) { const E = [q * (out + (girl ? 9 : 10)), 80 + dy], F = [q * (curve(T, 90) - 1), 89 + dy]; arms.push({q, f: any(cap(...S, ar[0], ...E, ar[1] + .4), cap(...E, ar[1] + .4, ...F, ar[1]), ell(...F, fist - .4, fist - .4)), F}); }
-    else { const F = [q * (out + 4), 90 + dy]; arms.push({q, f: any(cap(...S, ar[0], q * (out + 3), 80 + dy, ar[1] + .6), cap(q * (out + 3), 80 + dy, ar[1] + .6, ...F, ar[1]), ell(...F, fist - .3, fist - .3)), F}); } });
-  const joined = arms.filter(a => a.on && !girl);
-  part(-50, 38, 50, 99, joined.length ? any(body, ...joined.map(a => a.f)) : body, SK, {hl: 1});
-  const neck = (x, y) => !ell(0, 61 + dy, girl ? 8.5 : 7.5, 7.5)(x, y);
-  if (pet) part(-14, 66, 14, 94, (x, y) => body(x, y) && ell(0, 82 + dy, mix(13, 7.5), 12)(x, y), [c.fur[2], c.fur[2], c.fur[2]], {no: 1, sh: 0});
-  if (girl) part(-26, 60, 26, 82, (x, y) => body(x, y) && y < 77 + dy && neck(x, y), BLK, {no: 1, hl: 1});
-  else if (t < .6 && !pet) part(-26, 60, 26, 92, (x, y) => body(x, y) && y < mix(85, 92) + dy + (Math.abs(x) < 9 ? 1 : 0) && neck(x, y) && !ell(sh + 5, 68 + dy, 6, 8)(x, y) && !ell(-sh - 5, 68 + dy, 6, 8)(x, y), BLK, {no: 1, hl: 1});
+  const T = girl ? [[62, 7, 7], [67, 12, 11], [74, 15.5, 11.6], [84, 19.5, 7.8], [91, 19, 11.8], [97, 16.5, 11]] : [[62, 8, 9], [67, 13.5, 17], [74, 17.5, 17.4], [85, 21.5, 11], [92, 19.5, 10.4], [97, 17, 10.4]];
+  const body = (x, y) => y > 60 + dy && y < 97 && Math.abs(x) < curve(T, y - (y < 92 ? dy : 0)), sh = curve(T, 68) - 2.5;
+  const ar = girl ? [mix(4.6, 3.7), mix(3.7, 2.9)] : [mix(5, 5.6), mix(4, 3.8)], HS = girl ? mix(4.6, 4.2) : mix(5.2, 5.8), arms = [];
+  /* a hand is wider than the wrist and shares one outline with its arm; thumb and finger lines on top */
+  const palm = (x, y, q, k) => k === "fist" ? any(ell(x, y, HS + .8, HS, 2.6), ell(x - q * HS, y + 1.4, 2.4, 2.4)) : k === "hip" ? ell(x, y, HS + 1.2, HS - .2, 2.3) : any(ell(x, y, HS, HS + .6, 2.2), ell(x - q * HS, y - 1, 1.9, 2.8));
+  const fingers = (x, y, q, k) => { if (pet) return; if (k === "open") [-1.4, 1.2].forEach(v => { for (let u = 0; u < 3; u++) dot(x + v, y + HS - .6 - u, LINE); }); else [-1.8, .4, 2.6].slice(0, k === "hip" ? 2 : 3).forEach(v => { for (let u = 0; u < 3; u++) dot(x - q * (HS - 2 - u), y + v, LINE); }); };
+  [-1, 1].forEach(q => { const on = flex === 2 || flex === 1 && q > 0 || bells && q > 0 && flex < 2, S = [q * sh, 69.5 + dy], out = curve(T, 82);
+    if (on) { const e = girl ? 29 : mix(31, 38), E = [q * e, (girl ? 74 : 73) + dy], F = [q * (e + (girl ? 5 : 0)), (girl ? 57 : 55) + dy + (up ? -1 : 0)], M_ = [(E[0] * 2 + F[0]) / 3, (E[1] * 2 + F[1]) / 3], g = [cap(...S, ar[0], ...E, ar[1] + .2), cap(...E, ar[1], ...M_, ar[1] + (girl ? .5 : 1.2)), cap(...M_, ar[1] + (girl ? .5 : 1.2), ...F, ar[1] - .8)]; if (!girl) g.push(ell(q * (sh + 1.5), 68.5 + dy, 6, 6), ell(q * (e - 9.5), 68 + dy, 6.4, mix(3.6, 6.8) + (up && flex ? 1 : 0))); else if (flex) g.push(ell(q * (e - 9), 71 + dy, 5, 3.8 + (up ? .8 : 0))); arms.push({q, on, f: any(...g), F: [F[0], F[1] - HS + 1.5], k: "fist"}); }
+    else if (t >= .4) { const E = [q * (Math.max(out, curve(T, 70)) + (girl ? 8 : 9)), 80.5 + dy], F = [q * (curve(T, 90) + .5), 89 + dy]; arms.push({q, f: any(cap(...S, ar[0], ...E, ar[1] + .3), cap(...E, ar[1] + .3, ...F, ar[1])), F, k: "hip"}); }
+    else { const F = [q * (out + 5.5), 86 + dy]; arms.push({q, f: cap(...S, ar[0], ...F, ar[1] + .3), F: [F[0] + q * .6, F[1] + 3], k: "open"}); } });
+  const joined = arms.filter(a => a.on);
+  part(-50, 36, 50, 99, joined.length ? any(body, ...joined.map(a => a.f), ...(bells ? [] : joined.map(a => palm(...a.F, a.q, a.k)))) : body, SK, {hl: 1, cut: 95});
+  const neck = (x, y) => !ell(0, 60 + dy, girl ? 7.5 : 7, 8)(x, y);
+  if (pet) part(-16, 66, 16, 94, (x, y) => body(x, y) && ell(0, 83 + dy, mix(13, 7), 11)(x, y), [c.fur[2], c.fur[2], c.fur[2]], {no: 1, sh: 0});
+  if (girl) { const top = (x, y) => body(x, y) && y < 76.5 + dy && neck(x, y); part(-26, 60, 26, 82, top, BLK, {no: 1, hl: 1}); for (let x = -26; x < 26; x++) if (top(x + .5, 75.5 + dy)) dot(x, 76 + dy, c.trim || "#FF7DB8"); }
+  else if (t < .6 && !pet) part(-26, 60, 26, 94, (x, y) => body(x, y) && neck(x, y) && !ell(sh + 5, 68 + dy, 5.5, 7)(x, y) && !ell(-sh - 5, 68 + dy, 5.5, 7)(x, y), BLK, {no: 1, hl: 1});
   part(-26, 88, 26, 99, (x, y) => body(x, y) && y > 90, BLK, {no: 1});
   const ln = (a, b, y, col) => { for (let x = a; x < b; x++) { dot(x, y, col || LINE); dot(-x - 1, y, col || LINE); } };
-  if (girl || t < .6) dot(0, 85 + dy, LINE), dot(-1, 85 + dy, LINE);
+  if (girl || pet && t < .6) dot(0, 85 + dy, LINE), dot(-1, 85 + dy, LINE);
   if (girl && t >= .8) for (let y = 79; y < 83; y++) dot(-.5, y + dy, LINE);
   if (!girl && t >= .6) { ln(1, mix(8, 13), 75 + dy); ln(mix(8, 13), mix(9, 15), 74 + dy); for (let y = 68; y < 75; y++) { dot(0, y + dy, LINE); } if (t >= .8) [79, 83, 87].slice(0, t >= 1 ? 3 : 2).forEach(y => ln(2, 7, y + dy)); if (t >= .8) for (let y = 78; y < 89; y++) dot(0, y + dy, LINE); }
-  arms.forEach(a => { if (!joined.includes(a)) part(-50, 40, 50, 98, a.f, SK, {hl: 1}); });
-  joined.forEach(a => { if (flex) for (let i = 0; i < 6; i++) dot(a.q * (24 + i), 71 + dy + (i > 3 ? -1 : 0), LINE); });
-  arms.forEach(a => { if (!bells || !a.on) return; const [x, y] = [a.F[0], a.F[1] - 1]; part(x - 13, y - 3, x + 13, y + 3, (u, v) => Math.abs(u - x) < 9 && Math.abs(v - y) < 1.3, ["#C9CDE0", "#8F94B0", "#FFFFFF"], {sh: 0}); [-1, 1].forEach(q => part(x - 15, y - 8, x + 15, y + 8, (u, v) => Math.abs(u - x - q * 9) < 2.6 && Math.abs(v - y) < 6, ["#F0384F", "#A81F35", "#FF8A98"], {hl: 1})); part(x - 5, y - 4, x + 5, y + 4, ell(x, y, 3.4, 3.4), SK); });
+  if (t < .5) for (let x = -5; x < 5; x++) dot(x, 88.5 + dy - (Math.abs(x + .5) > 3.5 ? 1 : 0), girl || pet ? LINE : BLK[2]);
+  arms.forEach(a => { if (!a.on) part(-50, 40, 50, 100, any(a.f, palm(...a.F, a.q, a.k)), SK, {hl: 1}); });
+  joined.forEach(a => { if (girl || !flex) return; for (let i = 0; i < 9; i++) dot(a.q * (22 + i), 73 + dy - (i > 6 ? i - 6 : 0), LINE); for (let i = 0; i < 5; i++) dot(a.q * (22.5 + (i > 2 ? 1 : 0)), 63 + i + dy, LINE); });
+  arms.forEach(a => { const [x, y] = a.F; if (bells && a.on) { part(x - 14, y - 3, x + 14, y + 3, (u, v) => Math.abs(u - x) < 10 && Math.abs(v - y) < 1.3, ["#C9CDE0", "#8F94B0", "#FFFFFF"], {sh: 0}); [-1, 1].forEach(q => part(x - 16, y - 8, x + 16, y + 8, (u, v) => Math.abs(u - x - q * 10) < 2.6 && Math.abs(v - y) < 6.2, ["#F0384F", "#A81F35", "#FF8A98"], {hl: 1})); } if (bells && a.on) part(x - 12, y - 9, x + 12, y + 9, palm(x, y, a.q, a.k), SK, {hl: 1}); fingers(x, y, a.q, a.k); });
 
   /* head */
-  const rx = mix(28.5, 23.5), face = (x, y) => { const v = (y - 41 - hy) / 21.5; return Math.abs(v) < 1 && Math.abs(x) < rx * Math.pow(1 - Math.pow(Math.abs(v), 2.4), 1 / 2.4) + (v > 0 ? mix(2.4, 0) * Math.sin(Math.PI * v) : 0); };
+  const rx = mix(26.5, 24), face = (x, y) => { const v = (y - 41 - hy) / 21.5; return Math.abs(v) < 1 && Math.abs(x) < rx * Math.pow(1 - Math.pow(Math.abs(v), v > 0 ? 2.15 : 2.5), 1 / 2.2) + (v > 0 ? mix(2.4, 0) * Math.sin(Math.PI * v) : 0); };
   if (pet) { const cat = key === "c"; [-1, 1].forEach(q => { const e = cat ? (x, y) => { const k = (y - 8 - hy) / 20, m = q * 17; return k > 0 && k < 1 && Math.abs(x - m + q * (1 - k) * -3) < k * 11; } : ell(q * 20, 20 + hy, 9, 9), i = cat ? (x, y) => { const k = (y - 14 - hy) / 16; return k > 0 && k < 1 && Math.abs(x - q * 17 + q * (1 - k) * -2) < k * 6; } : ell(q * 20, 21 + hy, 5, 5); part(-34, 4, 34, 32, e, SK, {hl: 1}); part(-34, 4, 34, 32, i, cat ? ["#FFB3C7", "#F08FAA", "#FFFFFF"] : [c.fur[2], "#D9B27F", "#FFFFFF"], {no: 1}); }); }
   else if (key !== "f3") [-1, 1].forEach(q => { part(-34, 38, 34, 54, ell(q * (rx + .5), 46 + hy, 4.6, 5.6), SK); dot(q * (rx + 1.5), 46 + hy, LINE); dot(q * (rx + 1.5), 47 + hy, LINE); });
   part(-30, 18, 30, 64, face, SK, {hl: 0});
   /* face */
-  const Y = 44 + hy, both = (x, y, col) => { dot(x, y, col); dot(-x - 1, y, col); };
-  for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) if (ell(4.5, 2.5, 4.6, 2.5)(x + .5, y + .5)) both(13 + x, Y + 9 + y, pet && key === "b" ? "#F08A6E" : (x + y) % 2 && (y === 0 || y === 4) ? "#FFC2C0" : "#FF9FAC");
-  if (pet) { [[-1, 0], [1, 0]].forEach(([q]) => part(-20, 40, 20, 58, ell(q * 11.5, Y + 4.5, 4, 5), ["#1A1424", "#1A1424", "#1A1424"], {no: 1})); [-13, 10].forEach(x => { dot(x, Y + 1, "#FFFFFF"); dot(x + 1, Y + 1, "#FFFFFF"); dot(x, Y + 2, "#FFFFFF"); dot(x + 1, Y + 2, "#FFFFFF"); dot(x + 3, Y + 6, "#8A86A0"); });
-    if (key === "b") part(-9, 50, 9, 62, ell(0, Y + 11, 8, 5.5), [c.fur[2], c.fur[2], c.fur[2]], {no: 1}); for (let x = -2; x < 2; x++) { dot(x, Y + 8, key === "b" ? INK : "#F08FAA"); if (x > -2 && x < 1) dot(x, Y + 9, key === "b" ? INK : "#F08FAA"); } }
-  else { const E = girl ? ["..kkkkk..", ".kkkkkkkk", "kkaaaakkk", ".kaaaaak.", ".kaakkak.", ".kaakkak.", ".kbaaabk.", ".kbbbbbk.", "..kbbbk..", "...kkk..."] : [".kkkkkkk.", "kkkkkkkkk", ".kaaaakk.", ".kaakkak.", ".kaakkak.", ".kbaaabk.", ".kbbbbbk.", "..kkkkk.."], off = girl ? 0 : 2;
-    E.forEach((r, y) => [...r].forEach((q, x) => { if (q !== ".") both(6 + x, Y + y + off, q === "k" ? INK : q === "a" ? c.eye[0] : c.eye[1]); }));
-    [-13, 7].forEach(x => { for (let i = 0; i < 6; i++) dot(x + 1 + i % 2, Y + off + 2 + (i >> 1), "#FFFFFF"); dot(x + 4, Y + off + 6, "#FFFFFF"); });
-    if (girl) { both(15, Y, INK); both(15, Y + 1, INK); both(14, Y - 1, INK); for (let x = 7; x < 13; x++) both(x, Y - 4 - (x > 8 && x < 12 ? 1 : 0), hr[1]); } else for (let x = 6; x < 15; x++) { both(x, Y - 2 + (x > 12 ? 1 : 0), hr[1]); if (x < 13) both(x, Y - 1, hr[1]); } }
-  const m = Y + 11 + (pet ? 0 : 1); if (t >= .4) { for (let x = -4; x < 4; x++) dot(x, m, INK); [[1, 3, "#8E2338"], [2, 3, "#F0506A"], [3, 2, "#FF8A98"]].forEach(([y, w, col]) => { for (let x = -w; x < w; x++) dot(x, m + y, col); both(w, m + y, INK); }); for (let x = -2; x < 2; x++) dot(x, m + 4, INK); } else { both(3, m, INK); both(2, m + 1, INK); both(1, m + 1, INK); both(0, m, pet ? INK : SK[1]); }
-  if (key === "c") [[20, 8], [20, 12]].forEach(([x, y], i) => { for (let k = 0; k < 9; k++) both(x + k, Y + y + (i ? k >> 2 : -(k >> 2)), INK); });
+  const Y = 41 + hy, both = (x, y, col) => { dot(x, y, col); dot(-x - 1, y, col); };
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 7; x++) if (ell(3.5, 2, 3.6, 2.1)(x + .5, y + .5)) both(15 + x - (pet ? 1 : 0), Y + 12 + y, pet && key === "b" ? "#F08A6E" : (x + y) % 2 && (y === 0 || y === 3) ? "#FFD0CB" : "#FFB3B8");
+  if (pet) { [[-1, 0], [1, 0]].forEach(([q]) => part(-20, 38, 20, 58, ell(q * 12, Y + 6.5, 4.6, 6), ["#1A1424", "#1A1424", "#1A1424"], {no: 1})); [-15, 9].forEach(x => { for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (a + b < 4) dot(x + a, Y + 2 + b, "#FFFFFF"); dot(x + 4, Y + 9, "#FFFFFF"); dot(x + 3, Y + 9, "#B9B2C8"); });
+    if (key === "b") part(-9, 50, 9, 62, ell(0, Y + 14, 8, 5.5), [c.fur[2], c.fur[2], c.fur[2]], {no: 1}); for (let x = -2; x < 2; x++) { dot(x, Y + 11, key === "b" ? INK : "#F08FAA"); if (x > -2 && x < 1) dot(x, Y + 12, key === "b" ? INK : "#F08FAA"); } }
+  else { const E = girl ? ["...kkkk...", ".kkkkkkkk.", "kkkkkkkkkk", "kkaaaaaakk", ".kaaaaaak.", ".kaaddaak.", ".kaaddaak.", ".kaaddaak.", ".kbaaaabk.", ".kbbbbbbk.", "..kbbbbk..", "...kkkk..."] : ["..kkkkkk..", ".kkkkkkkk.", "kkkaaaakkk", ".kaaaaaak.", ".kaaddaak.", ".kaaddaak.", ".kbaaaabk.", ".kbbbbbbk.", "..kbbbbk..", "...kkkk..."], off = girl ? 0 : 2;
+    E.forEach((r, y) => [...r].forEach((q, x) => { if (q !== ".") both(6 + x, Y + y + off, q === "k" ? INK : q === "d" ? "#2B1B2D" : q === "a" ? c.eye[0] : c.eye[1]); }));
+    [-14, 8].forEach(x => { const o = Y + off + 3; [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2]].forEach(([a, b]) => dot(x + a, o + b, "#FFFFFF")); dot(x + 4, o + (girl ? 6 : 4), "#FFFFFF"); dot(x + 3, o + (girl ? 6 : 4), "#FFFFFF"); });
+    if (girl) { both(16, Y + 1, INK); both(16, Y + 2, INK); both(17, Y, INK); for (let x = 8; x < 13; x++) both(x, Y - 4 - (x > 8 && x < 12 ? 1 : 0), hr[1]); } else for (let x = 6; x < 15; x++) { both(x, Y - 2 + (x > 12 || x < 7 ? 1 : 0), hr[1]); if (x < 13 && x > 6) both(x, Y - 1, hr[1]); } }
+  const m = Y + 15; if (t >= .4) { for (let x = -3; x < 3; x++) dot(x, m, INK); for (let x = -2; x < 2; x++) dot(x, m + 1, "#E8566C"); for (let x = -1; x < 1; x++) dot(x, m + 2, "#FF9AA5"); both(2, m + 1, INK); both(1, m + 2, INK); dot(-1, m + 3, INK); dot(0, m + 3, INK); } else { both(2, m, INK); both(1, m + 1, INK); both(0, m + 1, INK); }
+  if (key === "c") [[21, 9], [21, 13]].forEach(([x, y], i) => { for (let k = 0; k < 9; k++) both(x + k, Y + y + (i ? k >> 2 : -(k >> 2)), INK); });
 
   /* hair: the cap above a hairline, then strands */
   if (!pet) { const R = rx + 3, dome = ell(0, C0 + 1, R, 28, 2.15), jag = (x, n, d) => { const k = ((x % n) + n) % n / n; return d * (k < .5 ? k * 2 : 2 - k * 2); };
-    const line = {f: x => (x < 9 ? 27 + (9 - x) * .42 : 27 + (x - 9) * .9) + jag(x + 3, 9, 4), f2: x => 34 + jag(x, 8, 6) - Math.abs(x) * .05, f3: x => 35 + jag(x + 2, 10, 6), m: x => 27 + jag(x + 2, 8, 8), m2: x => 19 + Math.pow(Math.abs(x), 1.12) * .72 + jag(x, 7, 3), m3: x => 29 + jag(x + 1, 9, 9)}[key], side = {f: 58, f2: 58, f3: 70, m: 44, m2: 46, m3: 48}[key], sw = {f: 4.5, f2: 5, f3: 7, m: 3, m2: 3.5, m3: 3.5}[key];
+    const line = {f: x => (x < 9 ? 27 + (9 - x) * .42 : 27 + (x - 9) * .9) + jag(x + 3, 9, 4), f2: x => 34 + jag(x, 8, 6) - Math.abs(x) * .05, f3: x => 35 + jag(x + 2, 10, 6), m: x => 31 - x * .22 + jag(x + 2, 11, 6), m2: x => 19 + Math.pow(Math.abs(x), 1.12) * .72 + jag(x, 7, 3), m3: x => 29 + jag(x + 1, 9, 9)}[key], side = {f: 58, f2: 58, f3: 70, m: 44, m2: 46, m3: 48}[key], sw = {f: 4.5, f2: 5, f3: 7, m: 3, m2: 3.5, m3: 3.5}[key];
     if (key === "f2") [-1, 1].forEach(q => { part(-38, 0, 38, 26, ell(q * 23, 12 + hy, 10, 9.5), hr, {hl: 1}); for (let i = 0; i < 9; i++) { dot(q * 23 - 4 + i, 12 + hy + Math.round(Math.sin(i / 2.5) * 3), hr[1]); } for (let i = 0; i < 5; i++) dot(q * 23 - 5 + i, 6 + hy - (i > 1 ? 1 : 0), hr[2]); });
-    const top = key === "m" ? any(dome, ...[[-9, 13, -13, 5], [2, 12, 0, 4], [12, 14, 13, 6]].map(([a, b, d, e]) => cap(a, b + hy, 6, d, e + hy, 1.5))) : dome;
+    const top = key === "m" ? any(dome, cap(-6, 12 + hy, 5, -11, 5 + hy, 1), cap(3, 11 + hy, 6, 0, 4 + hy, 1.2), cap(12, 13 + hy, 5, 15, 7 + hy, 1)) : dome;
     const hair = (x, y) => top(x, y) && y < line(x) + hy || Math.abs(x) > R - sw && Math.abs(x) < R && y > 30 && y < side + hy - Math.max(0, R - Math.abs(x) - 2) * 2;
     part(-34, 0, 34, 74, hair, hr, {sh: 3});
     /* shine and strands follow the skull */
     for (let y = 8; y < 60; y++) for (let x = -R; x < R; x++) { if (!hair(x + .5, y + .5) || !hair(x + 3, y + .5) || !hair(x - 2, y + .5)) continue; const d = Math.hypot((x + .5) / R, (y - C0) / 28), s = ((Math.round(x * 1.0) % 7) + 7) % 7; if (y < C0 - 8 && d > .62 && d < .62 + [.14, .1, .16, .08, .13, .06, .11][s]) dot(x, y, hr[2]); else if (s === 3 && d < .55 && y > 20) dot(x, y, hr[1]); else if (s === 5 && d > .8 && y < 30) dot(x, y, hr[1]); }
-    for (let x = -22; x < 22; x++) for (let y = 24; y < 46; y++) if (!hair(x + .5, y + .5) && face(x + .5, y + .5) && (hair(x + .5, y - 1.5) || hair(x + .5, y - 2.5)) && y < Y - 2) dot(x, y, SK[1]);
+    for (let x = -22; x < 22; x++) for (let y = 24; y < 46; y++) if (!hair(x + .5, y + .5) && face(x + .5, y + .5) && (hair(x + .5, y - 1.5) || hair(x + .5, y - 2.5)) && y < Y - 1) dot(x, y, SK[1]);
     if (key === "f") part(18, 12, 30, 28, ell(24.5, 19 + hy, 3.4, 5), ["#FFE14D", "#D9A92A", "#FFF6BF"], {hl: 1});
-    if (key === "f" || key === "m") part(-32, 12, 32, 30, (x, y) => { const u = y - hy - (19 - (1 - (x / R) ** 2) * -3); return dome(x, y) && u > -.5 && u < 5 && Math.abs(x) < R; }, key === "f" ? ["#FF7DB8", "#D14E8C", "#FFC0DC"] : ["#F0384F", "#A81F35", "#FF8A98"], {sh: 1});
+    if (key === "f") part(-32, 12, 32, 30, (x, y) => { const u = y - hy - (22 - (x / R) ** 2 * 3); return dome(x, y) && u > -.5 && u < 5 && Math.abs(x) < R; }, ["#FF7DB8", "#D14E8C", "#FFC0DC"], {sh: 1});
     if (key === "m3") { part(-34, 2, 34, 32, (x, y) => ell(0, 27 + hy, R + 1.5, 23, 2.3)(x, y) && y < 22 + hy, c.hat, {sh: 4, hl: 1}); part(-34, 14, 34, 34, (x, y) => Math.abs(x) < R + 2.2 && y > 20 + hy && y < 29 + hy - (1 - (x / R) ** 2) * -1, c.hat, {sh: 2}); for (let x = -26; x < 27; x += 4) for (let y = 22; y < 28; y++) dot(x, y + hy, c.hat[1]); part(-8, -2, 8, 10, ell(0, 5 + hy, 5.5, 5), ["#FFFFFF", "#C9CDE0", "#FFFFFF"]); }
   }
   if (t >= 1) [[-46, 22], [47, 14], [-50, 96], [50, 100]].forEach(([x, y], i) => { if (up === !!(i % 2)) for (let k = -3; k <= 3; k++) { dot(x + k, y, "#FFFFFF"); dot(x, y + k, "#FFFFFF"); } });
